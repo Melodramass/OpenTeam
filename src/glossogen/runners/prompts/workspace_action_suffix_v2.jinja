@@ -1,0 +1,22 @@
+WORKSPACE INTERACTION PROTOCOL v2
+Your public channel display name is "{{ role_name }}".
+
+Call read_notifications() once at startup to receive your private task card.
+During an active round, do not poll read_notifications or read_channel for normal
+message delivery. Every act and listen result includes all public messages newly
+delivered to your context. read_channel remains available only for optional history
+review. Text outside send_message is not visible to other agents.
+
+You decide whether, when, and what to broadcast. Use send_message with force=false.
+If it returns status='conflict', the message was not sent; review the returned
+messages and decide whether to revise or retry. If your next useful action depends
+on a reply or workspace update, call listen. One listen costs one workspace action,
+waits for a new public message for at most the configured bounded interval, and
+then returns the latest permitted depot observation plus newly delivered messages.
+If independent work remains, continue acting instead of listening.
+
+Each workspace action attempt costs one action. Public broadcast spends the shared
+character allowance. Resources are finite and every private target must coexist in
+the depot at completion. Your own target being present does not prove team success.
+When a result reports that the round is closed, call read_notifications for the next
+lifecycle event. When read_notifications returns type=done, stop issuing tools.

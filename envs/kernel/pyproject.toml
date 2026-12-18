@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kernel-env"
+version = "0.1.0"
+description = "GPU kernel optimization: make a whole PyTorch model's forward pass fast, scored by the speedup over eager PyTorch when correct."
+requires-python = ">=3.12"
+dependencies = ["syncode-env"]
+
+# Instances of version kernel_opt_v1 run under the env_bridge scenario.
+[project.entry-points."syncode.instance_kinds"]
+kernel_opt_v1 = "kernelopt.task"
+
+[tool.uv.sources]
+syncode-env = { workspace = true }
+
+[tool.setuptools.packages.find]
+include = ["kernelopt", "kernelopt.*"]
+
+[tool.setuptools.package-data]
+kernelopt = ["tools/*"]

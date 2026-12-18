@@ -1,0 +1,34 @@
+[
+  {
+    "id": "viewer_00_small",
+    "agent_role_filter": "viewer",
+    "inputs": {
+      "difference_count": 2,
+      "my_scene": "- a small red circle in the upper-left, with a large blue star to its right and a small red circle below it\n- a large blue star in the upper-center, with a small red circle to its left\n- a small red circle in the middle-left, with a small red circle above it and a large green square to its lower-right\n- a large green square in the center, with a small red circle to its upper-left\n- a small yellow triangle in the lower-right, with a large green square above it"
+    }
+  },
+  {
+    "id": "viewer_01_medium",
+    "agent_role_filter": "viewer",
+    "inputs": {
+      "difference_count": 3,
+      "my_scene": "- a large yellow circle in the upper-left, with a small blue triangle to its lower-right\n- a small blue triangle in the upper-center, with a large yellow circle to its upper-left and a small blue triangle below it\n- a small blue triangle in the center, with a small blue triangle above it\n- a large red star in the middle-right, with a small green square to its lower-left\n- a small green square in the lower-left, with a large red star to its upper-right\n- a large yellow circle in the lower-right, with a small green square to its left"
+    }
+  },
+  {
+    "id": "viewer_02_dense",
+    "agent_role_filter": "viewer",
+    "inputs": {
+      "difference_count": 4,
+      "my_scene": "- a small green circle in the upper-left, with a small green circle to its right\n- a small green circle in the upper-center, with a small green circle to its left and a large red square below it\n- a large red square in the center, with a small green circle above it and a large red square to its lower-right\n- a large red square in the lower-center, with a large red square to its upper-left\n- a small blue star in the middle-right, with a large red square to its lower-left\n- a small blue star in the lower-right, with a small blue star above it"
+    }
+  },
+  {
+    "id": "viewer_03_single",
+    "agent_role_filter": "viewer",
+    "inputs": {
+      "difference_count": 1,
+      "my_scene": "- a large blue triangle in the upper-left, with a small yellow circle to its lower-right\n- a small yellow circle in the center, with a large blue triangle to its upper-left and a small yellow circle to its lower-right\n- a small yellow circle in the lower-right, with a small yellow circle to its upper-left"
+    }
+  }
+]

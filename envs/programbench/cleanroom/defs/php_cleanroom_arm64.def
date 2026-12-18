@@ -1,0 +1,76 @@
+# ARM64 port of programbench/php_1776_php-src.c891263:task_cleanroom_v6.
+# Base: pb_base_arm64.sif (official layers 0-17 are identical across tasks; rebuilt for arm64).
+# Task layer: the official /workspace documents, unchanged. Layer 19's clean.sh leaves only LICENSE and a short
+# README.md (it deletes the sources, tests, docs/, NEWS, UPGRADING and php.ini-*). The official task layer installs no
+# apt packages.
+# The reference is rebuilt for arm64 from the upstream source at the task commit c891263 with the commands of the
+# official build.sh (from the "build" branch in layer 18's git; that branch is the same tree plus build.sh, minus
+# .github/workflows, two sub-Makefiles and a few extension test fixtures, none of which the CLI build reads):
+# buildconf --force, configure --disable-all --enable-cli --enable-debug=no, make, sapi/cli/php.
+# Differences, both in the build stage only: (1) build.sh apt-installs autoconf, bison and re2c; here they come from
+# the bundled jammy .debs (the build is offline). (2) build.sh also installs libxml2-dev and libsqlite3-dev at
+# snapshot versions that are no longer downloadable; they are left out, since --disable-all builds neither extension.
+# What the official amd64 reference shows: "PHP 8.6.0-dev", gcc 11.4.0, configure line
+# '--disable-all' '--enable-cli' '--enable-debug=no', and it links only libm, libgcc_s and libc.
+
+Bootstrap: localimage
+From: ../pb_base_arm64.sif
+Stage: build
+
+%files
+    ../src/php-src-c891263.tar.gz /opt/src.tar.gz
+    ../src/php-build-debs.tar /opt/debs.tar
+
+%post
+    set -eux
+    export DEBIAN_FRONTEND=noninteractive
+    mkdir -p /opt/debs && tar --no-same-owner -xf /opt/debs.tar -C /opt/debs
+    dpkg -i /opt/debs/*.deb
+    autoconf --version | head -1; bison --version | head -1; re2c --version
+    rm -rf /workspace && mkdir /workspace && cd /workspace
+    tar --no-same-owner -xzf /opt/src.tar.gz --strip-components=1
+    # The official build.sh, from buildconf on.
+    ./buildconf --force
+    ./configure --disable-all --enable-cli --enable-debug=no
+    make -j"$(nproc)"
+    mkdir -p /opt/out && cp sapi/cli/php /opt/out/executable
+    # Acceptance checks: version, configure line, the same shared libraries as the official reference.
+    /opt/out/executable -v
+    /opt/out/executable -v | head -1 | grep -q '^PHP 8\.6\.0-dev '
+    /opt/out/executable -i | grep -q "'--disable-all' '--enable-cli' '--enable-debug=no'"
+    readelf -d /opt/out/executable | grep NEEDED
+    # arm64: gcc links only libm, libc and the loader here; the amd64 reference also needs libgcc_s.
+    # libgcc_s is allowed but not required; any other library still fails below.
+    for l in libm.so.6 libc.so.6; do
+        readelf -d /opt/out/executable | grep -q "NEEDED.*\[$l\]"
+    done
+    if readelf -d /opt/out/executable | grep NEEDED | grep -vE 'libm\.|libgcc_s|libc\.|ld-linux'; then
+        echo "unexpected shared library"; exit 1
+    fi
+    /opt/out/executable -m
+    test "$(/opt/out/executable -r 'echo 6*7;')" = 42
+
+Bootstrap: localimage
+From: ../pb_base_arm64.sif
+Stage: final
+
+%files from build
+    /opt/out/executable /opt/pbench/executable
+
+%files
+    files /opt/pbench/files
+
+%post
+    set -eux
+    /opt/pbench/executable -v
+    chmod 0111 /opt/pbench/executable
+    mkdir -p /opt/pbench/seed && cp -a /opt/pbench/files/. /opt/pbench/seed/ && rm -rf /opt/pbench/files
+    chmod -R a+rX /opt/pbench/seed
+    # Same as the official task layer: a fresh repository with one "Initial commit" of the documents.
+    cd /opt/pbench/seed && git init -q && git add -A && git commit -q -m 'Initial commit'
+    ln -s /opt/pbench/executable /opt/pbench/seed/executable
+    echo "php__php-src.c891263" > /opt/pbench/instance_id
+
+%labels
+    programbench.instance php__php-src.c891263
+    programbench.official_image programbench/php_1776_php-src.c891263:task_cleanroom_v6

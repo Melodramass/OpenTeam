@@ -1,0 +1,184 @@
+[
+  {
+    "request": {
+      "argv": [
+        "cut",
+        "--fields",
+        "2-3"
+      ],
+      "stdin": ",\na;;b,12a\nPear,22\n date,1003\n2.25,lime\n",
+      "files": {}
+    },
+    "expected": {
+      "stdout": ",\n12a,\n22,\n1003,\nlime,\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "request": {
+      "argv": [
+        "dedup",
+        "--key",
+        "1"
+      ],
+      "stdin": "price,tag\n",
+      "files": {}
+    },
+    "expected": {
+      "stdout": "price,tag\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "request": {
+      "argv": [
+        "explode",
+        "--key",
+        "2"
+      ],
+      "stdin": "-19,908\n1222,0.50\nkiwi,36\nkiwi,1509\n1,000,c|d\n",
+      "files": {}
+    },
+    "expected": {
+      "stdout": "-19,908\n1222,0.50\nkiwi,36\nkiwi,1509\n1,000,c|d\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "request": {
+      "argv": [
+        "--sep",
+        ",",
+        "filter",
+        "--key",
+        "1",
+        "--gt",
+        "0"
+      ],
+      "stdin": "8,-2,6\n1517,40,5,c|d\n1,12.50,-9.50,-11.00\n",
+      "files": {}
+    },
+    "expected": {
+      "stdout": "8,-2,6\n1517,40,5,c|d\n1,12.50,-9.50,-11.00\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "request": {
+      "argv": [
+        "fmt"
+      ],
+      "stdin": "-2.75\n,5\n3\n5,36\n-12.50\n",
+      "files": {}
+    },
+    "expected": {
+      "stdout": "-2.75\n       5\n3\n5      36\n-12.50\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "request": {
+      "argv": [
+        "head",
+        "-n",
+        "-1"
+      ],
+      "stdin": "16,apple\n2072,34\nx,-11.25\n",
+      "files": {}
+    },
+    "expected": {
+      "stdout": "16,apple\n2072,34\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "request": {
+      "argv": [
+        "join",
+        "right.csv",
+        "--key",
+        "1"
+      ],
+      "stdin": "city,qty\n14\n0\n1,000,c|d\n-16\n",
+      "files": {
+        "right.csv": "5,31\nlime,11\n"
+      }
+    },
+    "expected": {
+      "stdout": "city,qty\n14\n0\n1,000,c|d\n-16\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "request": {
+      "argv": [
+        "sort",
+        "--key",
+        "1",
+        "--num"
+      ],
+      "stdin": "name,city\nname,city\nname,city\n",
+      "files": {}
+    },
+    "expected": {
+      "stdout": "name,city\nname,city\nname,city\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "request": {
+      "argv": [
+        "stats",
+        "--key",
+        "1"
+      ],
+      "stdin": " plum\n8,39\n\"x, y\", n/a\nplum,5\n plum\n",
+      "files": {}
+    },
+    "expected": {
+      "stdout": "count,1\nmin,8\nmax,8\nmean,8\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "request": {
+      "argv": [
+        "sum",
+        "--key",
+        "3"
+      ],
+      "stdin": "name,id,qty\n17,APPLE,1\nname,id,qty\n-3,date,12a\n",
+      "files": {}
+    },
+    "expected": {
+      "stdout": "1\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "request": {
+      "argv": [
+        "top",
+        "--key",
+        "1"
+      ],
+      "stdin": "1340,1869,date,3\na;b,fig, APPLE,\"x, y\"\n-4.75,4.00,3,Pear\n#x,1\n",
+      "files": {}
+    },
+    "expected": {
+      "stdout": "1340,1869,date,3\n-4.75,4.00,3,Pear\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  }
+]

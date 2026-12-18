@@ -1,0 +1,27 @@
+{
+  "max_round_duration_seconds": 300,
+  "postmortem_enabled": true,
+  "postmortem_disabled_at_start": false,
+  "postmortem_duration_seconds": 120,
+  "round_count": 15,
+  "round_time_budget_seconds": 140,
+  "seed": 42,
+  "channel_noise_level": 0.0,
+  "easy_round_numbers": [],
+  "batch_size_values": [8, 10, 12],
+  "batch_size_weights": [1, 1, 1],
+  "yard_slot_count": 28,
+  "two_teams": false,
+  "swap_round": null,
+  "announce_swap": false,
+  "postmortem_after_swap": true,
+  "intern_enabled": false,
+  "intern_join_round": null,
+  "intern_takeover_round": null,
+  "model_overrides": {},
+  "replace_agent_default_channel_visibility": {
+    "postmortem": false,
+    "postmortem_a": false,
+    "postmortem_b": false
+  }
+}

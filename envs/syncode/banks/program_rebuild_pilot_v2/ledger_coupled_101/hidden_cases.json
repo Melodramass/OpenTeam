@@ -1,0 +1,4111 @@
+[
+  {
+    "category": "normalization",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 7, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "normalization",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": -7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 7, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "normalization",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 0,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 0, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "normalization",
+    "request": {
+      "sources": {
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 7, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "normalization",
+    "request": {
+      "sources": {
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": -7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 7, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "normalization",
+    "request": {
+      "sources": {
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 0,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 0, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "normalization",
+    "request": {
+      "sources": {
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 7, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "normalization",
+    "request": {
+      "sources": {
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": -7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 7, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "normalization",
+    "request": {
+      "sources": {
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 0,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 0, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "window",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 9,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": []}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "window",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 10,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": []}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "window",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 11,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 7, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "window",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 49,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 7, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "window",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 50,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": []}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "window",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 51,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": []}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "dedup_and_order",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 30,
+            "amt": 9,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 9, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "dedup_and_order",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 30,
+            "amt": 7,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 9,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 9, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "dedup_and_order",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "Other",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 9,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 9, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "dedup_and_order",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 5,
+            "amt": 7,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 9,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 9, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "dedup_and_order",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 55,
+            "amt": 9,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 7, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "cross_source",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 9,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 9, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "config",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      },
+      "config": {
+        "lo": 30
+      },
+      "options": {
+        "lo": 10
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": []}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "config",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 9,
+            "cur": "USD"
+          }
+        ]
+      },
+      "config": {
+        "dedup": false
+      },
+      "options": {
+        "dedup": true
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 16, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "rounding",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 20,
+            "amt": 1,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          2
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 0, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "rounding",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 20,
+            "amt": 3,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          2
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 4, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "rounding",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 20,
+            "amt": -1,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          2
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 0, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "rounding",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": -3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 20,
+            "amt": -3,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          2
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 4, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "rounding",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 20,
+            "amt": 1,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          -1,
+          2
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 0, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "rounding",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 1,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          -1,
+          2
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 0, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "errors",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          },
+          {
+            "id": "broken"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "",
+      "stderr": "{\"error\": \"invalid_record\"}\n",
+      "returncode": 2
+    }
+  },
+  {
+    "category": "errors",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "ZZZ"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "",
+      "stderr": "{\"error\": \"unknown_currency\"}\n",
+      "returncode": 2
+    }
+  },
+  {
+    "category": "errors",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      },
+      "operation": "missing"
+    },
+    "expected": {
+      "stdout": "",
+      "stderr": "{\"error\": \"unknown_operation\"}\n",
+      "returncode": 2
+    }
+  },
+  {
+    "category": "errors",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      },
+      "config": {
+        "lo": 60,
+        "hi": 50
+      }
+    },
+    "expected": {
+      "stdout": "",
+      "stderr": "{\"error\": \"invalid_config\"}\n",
+      "returncode": 2
+    }
+  },
+  {
+    "category": "errors",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          0
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "",
+      "stderr": "{\"error\": \"invalid_rates\"}\n",
+      "returncode": 2
+    }
+  },
+  {
+    "category": "errors",
+    "request": {
+      "sources": {
+        "unknown": []
+      }
+    },
+    "expected": {
+      "stdout": "",
+      "stderr": "{\"error\": \"invalid_source\"}\n",
+      "returncode": 2
+    }
+  },
+  {
+    "category": "ordering",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "z",
+            "id": "a",
+            "ts": 20,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "a",
+            "id": "a",
+            "ts": 20,
+            "amt": 2,
+            "cur": "USD"
+          }
+        ]
+      },
+      "options": {
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 2, \"tenant\": \"A\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "ordering",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "z",
+            "id": "a",
+            "ts": 20,
+            "amt": 2,
+            "cur": "USD"
+          },
+          {
+            "tenant": "a",
+            "id": "a",
+            "ts": 20,
+            "amt": 2,
+            "cur": "USD"
+          }
+        ]
+      },
+      "options": {
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 2, \"tenant\": \"A\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "ordering",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "z",
+            "id": "a",
+            "ts": 20,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "a",
+            "id": "b",
+            "ts": 20,
+            "amt": 2,
+            "cur": "USD"
+          }
+        ]
+      },
+      "options": {
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 2, \"tenant\": \"A\"}, {\"amount\": 1, \"tenant\": \"Z\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "ordering",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "z",
+            "id": "a",
+            "ts": 20,
+            "amt": 2,
+            "cur": "USD"
+          },
+          {
+            "tenant": "a",
+            "id": "b",
+            "ts": 20,
+            "amt": 2,
+            "cur": "USD"
+          }
+        ]
+      },
+      "options": {
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 2, \"tenant\": \"A\"}, {\"amount\": 2, \"tenant\": \"Z\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "ordering",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "z",
+            "id": "a",
+            "ts": 20,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "a",
+            "id": "b",
+            "ts": 20,
+            "amt": 2,
+            "cur": "USD"
+          }
+        ]
+      },
+      "options": {
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 2, \"tenant\": \"A\"}, {\"amount\": 1, \"tenant\": \"Z\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "errors",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": true,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "",
+      "stderr": "{\"error\": \"invalid_record\"}\n",
+      "returncode": 2
+    }
+  },
+  {
+    "category": "errors",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": true,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "",
+      "stderr": "{\"error\": \"invalid_record\"}\n",
+      "returncode": 2
+    }
+  },
+  {
+    "category": "errors",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      },
+      "config": {
+        "dedup": 1
+      }
+    },
+    "expected": {
+      "stdout": "",
+      "stderr": "{\"error\": \"invalid_config\"}\n",
+      "returncode": 2
+    }
+  },
+  {
+    "category": "errors",
+    "request": {
+      "sources": []
+    },
+    "expected": {
+      "stdout": "",
+      "stderr": "{\"error\": \"invalid_source\"}\n",
+      "returncode": 2
+    }
+  },
+  {
+    "category": "errors",
+    "request": {
+      "sources": {
+        "north": null
+      }
+    },
+    "expected": {
+      "stdout": "",
+      "stderr": "{\"error\": \"invalid_record\"}\n",
+      "returncode": 2
+    }
+  },
+  {
+    "category": "errors",
+    "request": [],
+    "expected": {
+      "stdout": "",
+      "stderr": "{\"error\": \"invalid_request\"}\n",
+      "returncode": 2
+    }
+  },
+  {
+    "category": "empty",
+    "request": {
+      "sources": {
+        "north": []
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": []}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 5,
+            "amt": -3,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 20,
+            "amt": 3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 55,
+            "amt": 0,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 30,
+            "amt": -3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 5,
+            "amt": -3,
+            "cur": "USD"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 10,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 10,
+            "amt": -1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 50,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 20,
+            "amt": 1,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 8, \"tenant\": \"ACME\"}, {\"amount\": 2, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 5,
+            "amt": -3,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 5,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 10,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 5,
+            "amt": 1,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 50,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 50,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 10,
+            "amt": 1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 55,
+            "amt": 8,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": []}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 50,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 50,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 5,
+            "amt": 3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 50,
+            "amt": 1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 10,
+            "amt": 3,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 30,
+            "amt": 3,
+            "cur": "USD"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 20,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 50,
+            "amt": -3,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 1, \"tenant\": \"ACME\"}, {\"amount\": 3, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 50,
+            "amt": 8,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 30,
+            "amt": -1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 50,
+            "amt": 3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 5,
+            "amt": -3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 55,
+            "amt": -1,
+            "cur": "EUR"
+          }
+        ],
+        "west": []
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 2, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 55,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 10,
+            "amt": -3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 55,
+            "amt": -1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 20,
+            "amt": 0,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 10,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 10,
+            "amt": -1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 55,
+            "amt": 3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 30,
+            "amt": 0,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 1,
+            "cur": "USD"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 5,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 10,
+            "amt": 3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 5,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 50,
+            "amt": 3,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 1, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [],
+        "south": [
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 5,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 50,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 55,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 20,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 50,
+            "amt": 8,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 50,
+            "amt": 8,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 1, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 10,
+            "amt": -1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 55,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 30,
+            "amt": 0,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 10,
+            "amt": -3,
+            "cur": "USD"
+          }
+        ],
+        "south": [],
+        "west": [
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 20,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 20,
+            "amt": 0,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 55,
+            "amt": 1,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 12, \"tenant\": \"ACME\"}, {\"amount\": 0, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 50,
+            "amt": 3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 50,
+            "amt": 1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 55,
+            "amt": -3,
+            "cur": "EUR"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 50,
+            "amt": -1,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 0,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 30,
+            "amt": 0,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 20,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 10,
+            "amt": -1,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 1, \"tenant\": \"ACME\"}, {\"amount\": 0, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [],
+        "south": [
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 10,
+            "amt": -3,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 50,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 20,
+            "amt": 3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 10,
+            "amt": -1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 30,
+            "amt": -1,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 3, \"tenant\": \"ACME\"}, {\"amount\": 2, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [],
+        "south": [
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 50,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 30,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 20,
+            "amt": -1,
+            "cur": "USD"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 10,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 50,
+            "amt": 3,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 13, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 55,
+            "amt": 0,
+            "cur": "EUR"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 55,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 55,
+            "amt": 3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 10,
+            "amt": 8,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 5,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 50,
+            "amt": -1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 55,
+            "amt": 3,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": []}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 50,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 20,
+            "amt": -3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 20,
+            "amt": 0,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 10,
+            "amt": 0,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 30,
+            "amt": 1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 5,
+            "amt": 0,
+            "cur": "USD"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 5,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 20,
+            "amt": 3,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 5, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [],
+        "south": [
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 50,
+            "amt": 3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 30,
+            "amt": -1,
+            "cur": "USD"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 5,
+            "amt": -1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 50,
+            "amt": 3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 30,
+            "amt": 1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 10,
+            "amt": -3,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 2, \"tenant\": \"ACME\"}, {\"amount\": 1, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 20,
+            "amt": 3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 5,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 5,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 50,
+            "amt": -3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 10,
+            "amt": 3,
+            "cur": "EUR"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 30,
+            "amt": -1,
+            "cur": "USD"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 5,
+            "amt": 3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 55,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 30,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 10,
+            "amt": -1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 20,
+            "amt": 1,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 2, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 20,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 20,
+            "amt": 3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 5,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 50,
+            "amt": 3,
+            "cur": "EUR"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 20,
+            "amt": -3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 30,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 50,
+            "amt": 3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 50,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 20,
+            "amt": 3,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 50,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 55,
+            "amt": -3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 5,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 5,
+            "amt": 0,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 30,
+            "amt": -1,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 4, \"tenant\": \"OTHER\"}, {\"amount\": 1, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 10,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 50,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 5,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 50,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 20,
+            "amt": 0,
+            "cur": "EUR"
+          }
+        ],
+        "south": [],
+        "west": [
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 10,
+            "amt": 3,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 0, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 30,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 5,
+            "amt": 1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 10,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 50,
+            "amt": -1,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 55,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 50,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 5,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 5,
+            "amt": 3,
+            "cur": "EUR"
+          }
+        ],
+        "west": []
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 8, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 30,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 50,
+            "amt": 3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 20,
+            "amt": 0,
+            "cur": "EUR"
+          }
+        ],
+        "south": [],
+        "west": [
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 5,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 50,
+            "amt": 3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 55,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 30,
+            "amt": 3,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 3, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 5,
+            "amt": 8,
+            "cur": "EUR"
+          }
+        ],
+        "west": []
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": []}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 5,
+            "amt": 3,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 20,
+            "amt": 1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 50,
+            "amt": 3,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 55,
+            "amt": -3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 20,
+            "amt": -1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 50,
+            "amt": 3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 55,
+            "amt": 0,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 4, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [],
+        "south": [
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 10,
+            "amt": 0,
+            "cur": "USD"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 20,
+            "amt": -3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 50,
+            "amt": -3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 50,
+            "amt": 0,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 10,
+            "amt": 8,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 3, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 30,
+            "amt": 0,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 10,
+            "amt": -1,
+            "cur": "EUR"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 30,
+            "amt": 3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 20,
+            "amt": 8,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 30,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 20,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 50,
+            "amt": 1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 20,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 30,
+            "amt": 0,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 0, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 30,
+            "amt": 3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 30,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 20,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 50,
+            "amt": 1,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 10,
+            "amt": -3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 30,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 10,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 30,
+            "amt": -1,
+            "cur": "USD"
+          }
+        ],
+        "west": []
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 13, \"tenant\": \"OTHER\"}, {\"amount\": 5, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 55,
+            "amt": -1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 20,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 10,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 30,
+            "amt": 0,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 5,
+            "amt": -3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 55,
+            "amt": 1,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 20,
+            "amt": 1,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 2, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 5,
+            "amt": -1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 30,
+            "amt": 3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 55,
+            "amt": 1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 50,
+            "amt": -1,
+            "cur": "EUR"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 55,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 10,
+            "amt": 3,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 50,
+            "amt": -1,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 3, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 30,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 55,
+            "amt": -3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 10,
+            "amt": 1,
+            "cur": "USD"
+          }
+        ],
+        "south": [],
+        "west": [
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 55,
+            "amt": 8,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 1, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 5,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 50,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 30,
+            "amt": 3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 5,
+            "amt": -1,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 30,
+            "amt": 8,
+            "cur": "USD"
+          }
+        ],
+        "west": []
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 11, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 50,
+            "amt": 0,
+            "cur": "USD"
+          }
+        ],
+        "south": [],
+        "west": [
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 50,
+            "amt": -1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 55,
+            "amt": -3,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": []}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 5,
+            "amt": -3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 55,
+            "amt": 8,
+            "cur": "EUR"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 5,
+            "amt": -3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 55,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 20,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 10,
+            "amt": 8,
+            "cur": "USD"
+          }
+        ],
+        "west": []
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 12, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 5,
+            "amt": -3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 20,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 55,
+            "amt": 1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 5,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 5,
+            "amt": 3,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 30,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 55,
+            "amt": 3,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 5,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 50,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 10,
+            "amt": -3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 55,
+            "amt": 1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 5,
+            "amt": 0,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 20, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 50,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 30,
+            "amt": -3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 50,
+            "amt": 1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 55,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 30,
+            "amt": 8,
+            "cur": "EUR"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 20,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 10,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 50,
+            "amt": 8,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 20,
+            "amt": 0,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 13, \"tenant\": \"ACME\"}, {\"amount\": 4, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 20,
+            "amt": -3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 55,
+            "amt": -3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 20,
+            "amt": -3,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 50,
+            "amt": -3,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 5,
+            "amt": 1,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 6, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 55,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 30,
+            "amt": -3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 50,
+            "amt": -3,
+            "cur": "USD"
+          }
+        ],
+        "south": [],
+        "west": [
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 10,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 20,
+            "amt": 3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 55,
+            "amt": -3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 55,
+            "amt": -1,
+            "cur": "USD"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 6, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 55,
+            "amt": 1,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 20,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 30,
+            "amt": 3,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 50,
+            "amt": -3,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "a",
+            "ts": 5,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 55,
+            "amt": -1,
+            "cur": "EUR"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 5,
+            "amt": 3,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 12, \"tenant\": \"OTHER\"}, {\"amount\": 3, \"tenant\": \"ACME\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "a",
+            "ts": 50,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "c",
+            "ts": 30,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 10,
+            "amt": -1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 30,
+            "amt": 1,
+            "cur": "USD"
+          }
+        ],
+        "south": [],
+        "west": [
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 50,
+            "amt": 0,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 55,
+            "amt": -3,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": false,
+        "sort": "key"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 1, \"tenant\": \"ACME\"}, {\"amount\": 1, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "category": "composition",
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 50,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 20,
+            "amt": 0,
+            "cur": "USD"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 20,
+            "amt": 1,
+            "cur": "USD"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 50,
+            "amt": 3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "AcMe",
+            "id": "b",
+            "ts": 55,
+            "amt": 8,
+            "cur": "USD"
+          }
+        ],
+        "south": [
+          {
+            "tenant": "other",
+            "id": "b",
+            "ts": 55,
+            "amt": 8,
+            "cur": "USD"
+          },
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 20,
+            "amt": 8,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "a",
+            "ts": 50,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 50,
+            "amt": -3,
+            "cur": "USD"
+          }
+        ],
+        "west": [
+          {
+            "tenant": "ACME",
+            "id": "c",
+            "ts": 20,
+            "amt": -3,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "other",
+            "id": "c",
+            "ts": 5,
+            "amt": 0,
+            "cur": "EUR"
+          },
+          {
+            "tenant": "ACME",
+            "id": "b",
+            "ts": 50,
+            "amt": 0,
+            "cur": "EUR"
+          }
+        ]
+      },
+      "rates": {
+        "USD": [
+          1,
+          1
+        ],
+        "EUR": [
+          3,
+          2
+        ]
+      },
+      "config": {
+        "dedup": true,
+        "sort": "value"
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 5, \"tenant\": \"ACME\"}, {\"amount\": 0, \"tenant\": \"OTHER\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  }
+]

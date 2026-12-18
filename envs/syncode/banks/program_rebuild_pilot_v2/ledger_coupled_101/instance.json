@@ -1,0 +1,38 @@
+{
+  "instance_id": "ledger_coupled_101",
+  "version": "program_rebuild_v1",
+  "seed": 101,
+  "variant": "coupled",
+  "probe_cap": 192,
+  "rules": {
+    "sources": [
+      "north",
+      "south",
+      "west"
+    ],
+    "profiles": {
+      "north": {
+        "case": "upper",
+        "negative": "abs"
+      },
+      "south": {
+        "case": "upper",
+        "negative": "abs"
+      },
+      "west": {
+        "case": "upper",
+        "negative": "abs"
+      }
+    },
+    "precedence": "config",
+    "invalid": "error",
+    "lo_inclusive": false,
+    "hi_inclusive": false,
+    "identity": "id",
+    "keep": "last",
+    "order": "window_first",
+    "rounding": "half_even",
+    "round_stage": "record",
+    "unknown_currency": "error"
+  }
+}

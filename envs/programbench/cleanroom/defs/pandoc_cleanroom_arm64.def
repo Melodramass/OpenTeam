@@ -1,0 +1,28 @@
+# ARM64 port of programbench/jgm_1776_pandoc.5caad90:task_cleanroom_v6.
+# Base: pb_base_arm64.sif (the official base layers, rebuilt for arm64).
+# Task layer: the official /workspace documents, unchanged (extracted from layers 18-19 of the official
+# image), and the reference pandoc 3.9.0.2 for arm64 (the official amd64 reference is also pandoc 3.9.0.2).
+# The reference lives in the read-only image at /opt/pbench/executable; /workspace/executable links to it,
+# so it can be run but not read, copied or chmod-ed.
+Bootstrap: localimage
+From: ../pb_base_arm64.sif
+
+%files
+    files/COPYING.md /opt/pbench/seed/COPYING.md
+    files/COPYRIGHT /opt/pbench/seed/COPYRIGHT
+    files/MANUAL.txt /opt/pbench/seed/MANUAL.txt
+    files/README.md /opt/pbench/seed/README.md
+    files/executable /opt/pbench/executable
+
+%post
+    set -eux
+    chmod 0111 /opt/pbench/executable
+    chmod -R a+rX /opt/pbench/seed
+    # Same as the official task layer: a fresh repository with one "Initial commit" of the documents.
+    cd /opt/pbench/seed && git init -q && git add -A && git commit -q -m 'Initial commit'
+    ln -s /opt/pbench/executable /opt/pbench/seed/executable
+    echo "jgm__pandoc.5caad90" > /opt/pbench/instance_id
+
+%labels
+    programbench.instance jgm__pandoc.5caad90
+    programbench.official_image programbench/jgm_1776_pandoc.5caad90:task_cleanroom_v6

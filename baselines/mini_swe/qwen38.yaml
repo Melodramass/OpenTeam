@@ -1,0 +1,19 @@
+# Merged over upstream's config/benchmarks/programbench.yaml: the model and the sampling of our own runs
+# (Qwen3.8-27B on the job's SGLang server, official thinking-mode sampling; top_k 20 and presence_penalty 0 are
+# the server's preferred sampling params). Nothing else of upstream's config is changed.
+model:
+  model_name: "hosted_vllm/Qwen/Qwen3.8-27B"
+  cost_tracking: "ignore_errors"
+  model_kwargs:
+    api_base: "http://127.0.0.1:8100/v1"
+    api_key: "glossogen-local"   # serve_sglang.sh default key
+    temperature: 1.0
+    top_p: 0.95
+    max_tokens: 32768
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: true
+# Our one change to upstream's agent settings : no step limit, so a single agent runs until it
+# submits, its context overflows, or the 6 h wall limit. No relay: an agent that ends early is not replaced.
+agent:
+  step_limit: 0

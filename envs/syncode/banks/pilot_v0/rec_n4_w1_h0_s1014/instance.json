@@ -1,0 +1,117 @@
+{
+ "instance_id": "rec_n4_w1_h0_s1014",
+ "seed": 1014,
+ "knobs": {
+  "n": 4,
+  "width": 1,
+  "hidden": 0,
+  "prefill": 1,
+  "agents": 3,
+  "partition": "branch"
+ },
+ "components": [
+  {
+   "name": "parse_events_1",
+   "kind": "parse_events",
+   "inputs": [
+    "input:events_1"
+   ],
+   "rules": {
+    "case": "lower",
+    "neg": "drop"
+   },
+   "params": {
+    "delim": ",",
+    "order": [
+     "tenant",
+     "ts",
+     "cur",
+     "id",
+     "amt"
+    ]
+   },
+   "branch": "b1",
+   "prefilled": true,
+   "hidden": [],
+   "refs": {}
+  },
+  {
+   "name": "dedup_2",
+   "kind": "dedup",
+   "inputs": [
+    "parse_events_1"
+   ],
+   "rules": {
+    "key": "id",
+    "keep": "last"
+   },
+   "params": {},
+   "branch": "b1",
+   "prefilled": false,
+   "hidden": [],
+   "refs": {}
+  },
+  {
+   "name": "aggregate",
+   "kind": "aggregate",
+   "inputs": [
+    "dedup_2"
+   ],
+   "rules": {
+    "how": "sum",
+    "zero": "keep"
+   },
+   "params": {},
+   "branch": "post",
+   "prefilled": false,
+   "hidden": [],
+   "refs": {}
+  },
+  {
+   "name": "format",
+   "kind": "format",
+   "inputs": [
+    "aggregate"
+   ],
+   "rules": {
+    "sort": "value_desc",
+    "fmt": "{k},{v}"
+   },
+   "params": {
+    "top_k": 4
+   },
+   "branch": "post",
+   "prefilled": false,
+   "hidden": [],
+   "refs": {}
+  }
+ ],
+ "sources": [
+  "events_1"
+ ],
+ "output": "format",
+ "probe_cap": 24,
+ "stats": {
+  "nodes": 4,
+  "edges": 3,
+  "width": 1,
+  "depth": 4,
+  "max_fanin": 1,
+  "max_fanout": 1,
+  "stubs": 3,
+  "hidden_facts": 0,
+  "rules": 8,
+  "crossing_edges_between_owned": 2
+ },
+ "assignment": {
+  "agent_1": [
+   "aggregate"
+  ],
+  "agent_2": [
+   "dedup_2"
+  ],
+  "agent_3": [
+   "format"
+  ]
+ }
+}

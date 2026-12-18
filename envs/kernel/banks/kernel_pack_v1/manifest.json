@@ -1,0 +1,8 @@
+[
+ {
+  "instance_id": "kbgpt2_bf16",
+  "variant": "KernelBench L4 gpt2 (bf16)",
+  "seed": 0,
+  "valid": true
+ }
+]

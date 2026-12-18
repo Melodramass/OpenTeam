@@ -1,0 +1,17 @@
+{
+  "round_count": 1,
+  "max_round_duration_seconds": 1200,
+  "model_overrides": {},
+  "agent_max_tokens": 8192,
+  "compaction": {"enabled": true, "token_threshold": 96000},
+  "send_back_thinking": false,
+  "pool_agent_count": 3,
+  "comms_enabled": true,
+  "team_action_limit": 120,
+  "shared_action_pool": true,
+  "team_token_limit": 1500000,
+  "round_time_budget_seconds": -1,
+  "command_timeout": 60,
+  "output_limit": 6000,
+  "interaction_protocol": "workspace_action_v3"
+}

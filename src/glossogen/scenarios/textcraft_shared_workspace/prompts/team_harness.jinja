@@ -1,0 +1,31 @@
+TEAM WORKSPACE
+bash(command) runs a shell in your private git clone of the team repository (git and python3, no network, {{ bash_timeout }}-second limit). Crafting happens only through act; bash is for notes, plans and scripts.
+{%- if 'git' in harness_channels and teammates %} Teammates see your files only after you push to origin/main.{% endif %}
+{%- if 'board' in harness_channels or 'knowledge' in harness_channels %}
+{% if teammates %}Team records, shared instantly with everyone (Bash commands; `board help` / `know help` print the usage):{% else %}Notes that outlast your context (a Bash command; `know help` prints the usage):{% endif %}
+{%- if 'board' in harness_channels %}
+- board: who works on what. `board claim KEY "PLAN"` (refused if a teammate holds KEY), `board done KEY "NOTE"`, `board list`.
+{%- endif %}
+{%- if 'knowledge' in harness_channels %}
+- know: verified facts. `know fact KEY "FACT" --evidence "WHAT YOU SAW"`, `know fail KEY "RULED OUT"`, `know grep WORD`.
+{%- endif %}
+The same records are readable as files under /workspace/.team/ (read-only).
+{%- endif %}
+{%- if teammates %}
+Teammates' new records and pushes appear as TEAM UPDATES in your tool results; `team inbox` shows everything you have not seen in full.
+{%- endif %}
+{%- if skills_text %}
+{% if skill_mode == "index" %}
+SKILLS: short how-to guides. load_skill(name) shows one; read a skill when its 'When' applies. Which skill when:
+{{ skills_text }}
+{%- elif skill_mode == "attach" %}
+SKILLS: short how-to guides. load_skill(name) shows one. The first time you do something a skill covers, that skill comes with the result. Which skill when:
+{{ skills_text }}
+{%- elif skill_mode == "progressive" %}
+SKILLS: short how-to guides. load_skill(name) shows one. The first time you do something a skill covers, the tool returns that skill with action_executed=false instead of acting: the action has NOT happened; read the guidance, then retry. Which skill when:
+{{ skills_text }}
+{%- else %}
+SKILLS
+{{ skills_text }}
+{%- endif %}
+{%- endif %}

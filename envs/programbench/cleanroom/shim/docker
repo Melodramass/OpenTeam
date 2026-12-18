@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+"""A `docker` stand-in that runs ProgramBench's official evaluator on Apptainer.
+
+`programbench eval` drives containers only through programbench/container.py, which uses these docker
+subcommands, and this shim implements exactly those:
+
+  run -d --init --name N -w DIR --cpus C -e K=V ... IMAGE sleep 2h
+  exec [-i] [-w DIR] ID CMD...
+  cp HOST ID:PATH  |  cp ID:PATH HOST
+  commit ID REF
+  stop ID  |  rm -f ID  |  rmi -f REF
+
+Point the evaluator at it with PROGRAMBENCH_DOCKER_EXECUTABLE=/path/to/this/docker.
+
+How a container maps onto Apptainer:
+- An image is a root filesystem directory (an Apptainer sandbox) on node-local disk. The official image
+  references (programbench/<id>:task_cleanroom_v6) map to our arm64 SIFs through the JSON file in
+  PBSHIM_IMAGES; each SIF is unpacked once, on first use.
+- A container is a copy of its image's directory (`cp --reflink=auto`, so on XFS/btrfs the copy shares
+  blocks) run as `apptainer instance start --fakeroot --writable` (root inside, as in docker).
+- `commit` stops the instance and turns the container's directory into the new image, which is what docker
+  commit gives the evaluator: per-branch test containers start from the compiled workspace.
+- Overlays are not used: under --fakeroot the kernel overlay cannot remove a directory that lives in a lower
+  layer (EIO), and the test branches' `pip install -U` does exactly that.
+- Networking is the host's, as in the official evaluator (no --network flag): it blocks the build by
+  rewriting /etc/resolv.conf, so each container gets its own writable resolv.conf.
+
+Changes made once to an unpacked image, none of which the evaluator depends on:
+- /opt/pbench is removed. Our images keep the reference there (run-only, for the agents); the official image
+  keeps its only copy at /workspace/executable, which the evaluator wipes before compiling, so a submission
+  cannot copy the reference either way.
+- apt is told to fetch as root (APT::Sandbox::User), since a root-only fakeroot mapping cannot switch to the
+  _apt user. Some test branches apt-get install their test dependencies.
+
+Differences from docker that the evaluator does not depend on: --cpus is not enforced (it needs cgroup
+delegation, which batch nodes often lack), --init is implicit (an instance's PID 1
+reaps children), and extracted files belong to root (a root-only mapping cannot chown to other ids).
+
+State lives in PBSHIM_STATE (default /dev/shm/pbshim-$USER when /dev/shm exists, else /tmp/pbshim-$USER).
+It holds one unpacked root filesystem per image (about 3 GB each) and one copy per live container, so it
+needs space: on many compute nodes /tmp is small, while /dev/shm is a memory-backed tmpfs of several hundred GB.
+"""
+
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import uuid
+
+_SCRATCH = "/dev/shm" if os.path.isdir("/dev/shm") else "/tmp"
+STATE = Path(os.environ.get("PBSHIM_STATE", f"{_SCRATCH}/pbshim-{os.environ.get('USER', 'user')}"))
+APPTAINER = os.environ.get("PBSHIM_APPTAINER", "apptainer")
+APT_SANDBOX = 'APT::Sandbox::User "root";\n'
+# Site modules (for example xalt) can export a bind path and an LD_PRELOAD into it for every container.
+# Under --writable Apptainer cannot create the bind's destination in our images, so `instance start` fails
+# (seen in batch jobs). The evaluator's containers need neither.
+for _key in (
+    "SINGULARITY_BINDPATH",
+    "APPTAINER_BINDPATH",
+    "SINGULARITYENV_LD_PRELOAD",
+    "APPTAINERENV_LD_PRELOAD",
+):
+    os.environ.pop(_key, None)
+
+
+def die(msg, code=1):
+    print(f"pbshim: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def ref_key(ref):
+    return ref.replace("/", "%").replace(":", "@")
+
+
+def rmtree(path):
+    # Unpacked images hold execute-only files and read-only directories; make everything ours first.
+    if os.path.lexists(path):
+        subprocess.run(["chmod", "-R", "u+rwX", str(path)], capture_output=True)
+        shutil.rmtree(path, ignore_errors=True)
+
+
+def pin_python_packages(rootfs):
+    """Constrain pip to the versions the image already has.
+
+    Test branches run `pip install -U pytest ...` unpinned. When the official images were built (June 2026)
+    those were the newest releases, so the upgrade did nothing; today it pulls newer ones (pytest 9.2.0,
+    October 2026), which the image's own pytest plugins reject (libtmux: "Marks cannot be applied to
+    fixtures"). Pinning what the image has keeps those upgrades no-ops; packages the image lacks install as
+    the branch asks.
+    """
+    r = subprocess.run(
+        [
+            APPTAINER,
+            "-q",
+            "exec",
+            "--containall",
+            str(rootfs),
+            "python3",
+            "-m",
+            "pip",
+            "freeze",
+            "--all",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if r.returncode != 0:
+        die(f"pip freeze in {rootfs} failed: {r.stderr.strip()}", 125)
+    pins = [line for line in r.stdout.splitlines() if "==" in line and not line.startswith("-e ")]
+    (rootfs / "etc" / "pbshim-pip-constraints.txt").write_text("\n".join(pins) + "\n")
+    conf = rootfs / "etc" / "pip.conf"
+    old = conf.read_text() if conf.exists() else ""
+    if "[global]" in old:
+        die(f"{conf} already has a [global] section; merge the constraint by hand", 125)
+    conf.write_text(old + "[global]\nconstraint = /etc/pbshim-pip-constraints.txt\n")
+
+
+def unpack(sif):
+    """The SIF's root filesystem, unpacked once into STATE/base (concurrent callers wait on a lock)."""
+    base = STATE / "base" / hashlib.sha256(str(Path(sif).resolve()).encode()).hexdigest()[:16]
+    rootfs = base / "rootfs"
+    base.mkdir(parents=True, exist_ok=True)
+    with open(base / ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if (base / "ready").exists():
+            return rootfs
+        rmtree(rootfs)
+        r = subprocess.run(
+            [APPTAINER, "-q", "build", "--sandbox", str(rootfs), sif],
+            capture_output=True,
+            text=True,
+        )
+        if r.returncode != 0:
+            die(f"unpacking {sif} failed: {r.stderr.strip()}", 125)
+        rmtree(rootfs / "opt" / "pbench")
+        (rootfs / "etc" / "apt" / "apt.conf.d" / "00pbshim-sandbox").write_text(APT_SANDBOX)
+        pin_python_packages(rootfs)
+        (base / "ready").write_text("")
+    return rootfs
+
+
+def load_image(ref):
+    p = STATE / "images" / f"{ref_key(ref)}.json"
+    if p.exists():
+        return json.loads(p.read_text())
+    images = (
+        json.loads(Path(os.environ["PBSHIM_IMAGES"]).read_text())
+        if os.environ.get("PBSHIM_IMAGES")
+        else {}
+    )
+    if ref not in images:
+        die(f"no such image: {ref} (not committed here and not in PBSHIM_IMAGES)", 125)
+    return {"rootfs": str(unpack(images[ref])), "committed": False}
+
+
+def container(cid):
+    p = STATE / "containers" / cid / "meta.json"
+    if not p.exists():
+        die(f"no such container: {cid}", 1)
+    return json.loads(p.read_text())
+
+
+def stop_instance(meta):
+    subprocess.run([APPTAINER, "-q", "instance", "stop", meta["instance"]], capture_output=True)
+
+
+def exec_argv(meta, cwd, cmd):
+    argv = [APPTAINER, "-q", "exec", "--cleanenv", "--pwd", cwd or meta["cwd"]]
+    for k, v in meta["env"].items():
+        argv += ["--env", f"{k}={v}"]
+    return argv + [f"instance://{meta['instance']}", *cmd]
+
+
+def cmd_run(args):
+    name, cwd, env, image_and_cmd = None, "/", {}, []
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in ("-d", "--init", "--rm"):
+            i += 1
+        elif a in (
+            "--name",
+            "-w",
+            "--workdir",
+            "--cpus",
+            "-e",
+            "--env",
+            "--memory",
+            "-m",
+            "--user",
+            "-u",
+            "--network",
+            "--cap-drop",
+        ):
+            v = args[i + 1]
+            if a == "--name":
+                name = v
+            elif a in ("-w", "--workdir"):
+                cwd = v
+            elif a in ("-e", "--env"):
+                k, _, val = v.partition("=")
+                env[k] = val
+            i += 2
+        elif a.startswith("-"):
+            die(f"run: unsupported option {a}", 125)
+        else:
+            image_and_cmd = args[i:]
+            break
+    if not image_and_cmd:
+        die("run: no image", 125)
+    image = load_image(image_and_cmd[0])
+    cid = uuid.uuid4().hex
+    d = STATE / "containers" / cid
+    d.mkdir(parents=True)
+    rootfs = d / "rootfs"
+    r = subprocess.run(
+        ["cp", "-a", "--reflink=auto", image["rootfs"], str(rootfs)], capture_output=True, text=True
+    )
+    if r.returncode != 0:
+        rmtree(d)
+        die(f"copying the image failed: {r.stderr.strip()}", 125)
+    resolv = d / "resolv.conf"
+    shutil.copyfile("/etc/resolv.conf", resolv)
+    instance = f"pbshim_{cid[:16]}"
+    meta = {
+        "id": cid,
+        "name": name,
+        "cwd": cwd,
+        "env": env,
+        "instance": instance,
+        "rootfs": str(rootfs),
+    }
+    (d / "meta.json").write_text(json.dumps(meta))
+    argv = [
+        APPTAINER,
+        "-q",
+        "instance",
+        "start",
+        "--fakeroot",
+        "--writable",
+        "--containall",
+        "--cleanenv",
+        "--bind",
+        f"{resolv}:/etc/resolv.conf",
+        str(rootfs),
+        instance,
+    ]
+    r = subprocess.run(argv, capture_output=True, text=True)
+    if r.returncode != 0:
+        rmtree(d)
+        die(f"instance start failed: {r.stderr.strip()}", 125)
+    print(cid)
+
+
+def cmd_exec(args):
+    cwd, i = None, 0
+    while args[i].startswith("-"):
+        if args[i] in ("-w", "--workdir"):
+            cwd = args[i + 1]
+            i += 2
+        elif args[i] in ("-i", "--interactive", "-t"):
+            i += 1
+        else:
+            die(f"exec: unsupported option {args[i]}", 125)
+    meta = container(args[i])
+    cmd = args[i + 1 :]
+    if cmd and cmd[0] == "tar":
+        # container.py streams archives in with `exec -i ID tar -C DIR -xzf -`. As root, tar restores the
+        # archive's owners, and a root-only fakeroot mapping cannot chown to other host uids (EINVAL), so
+        # extracted files stay root's. Contents and modes are unchanged.
+        cmd = ["tar", "--no-same-owner", *cmd[1:]]
+    argv = exec_argv(meta, cwd, cmd)
+    os.execvp(argv[0], argv)
+
+
+def cmd_cp(args):
+    src, dst = args
+    if ":" in dst and not os.path.exists(dst):
+        meta, path = container(dst.split(":", 1)[0]), dst.split(":", 1)[1]
+        mode = oct(os.stat(src).st_mode & 0o7777)[2:]
+        with open(src, "rb") as f:
+            r = subprocess.run(
+                exec_argv(
+                    meta, "/", ["sh", "-c", 'cat > "$1" && chmod "$2" "$1"', "sh", path, mode]
+                ),
+                stdin=f,
+                capture_output=True,
+            )
+    else:
+        meta, path = container(src.split(":", 1)[0]), src.split(":", 1)[1]
+        with open(dst, "wb") as f:
+            r = subprocess.run(
+                exec_argv(meta, "/", ["cat", path]), stdout=f, stderr=subprocess.PIPE
+            )
+    if r.returncode != 0:
+        die(f"cp failed: {r.stderr.decode(errors='replace').strip()}", 1)
+
+
+def cmd_commit(args):
+    cid, ref = args
+    meta = container(cid)
+    stop_instance(meta)
+    layer = STATE / "layers" / uuid.uuid4().hex
+    layer.parent.mkdir(parents=True, exist_ok=True)
+    # The container's root filesystem becomes the image; the container is left stopped, with no files.
+    os.rename(meta["rootfs"], layer)
+    meta["rootfs"] = None
+    meta["stopped"] = True
+    (STATE / "containers" / cid / "meta.json").write_text(json.dumps(meta))
+    (STATE / "images").mkdir(parents=True, exist_ok=True)
+    (STATE / "images" / f"{ref_key(ref)}.json").write_text(
+        json.dumps({"rootfs": str(layer), "committed": True})
+    )
+    print(f"sha256:{uuid.uuid4().hex}")
+
+
+def cmd_stop(args):
+    for cid in args:
+        p = STATE / "containers" / cid / "meta.json"
+        if p.exists():
+            stop_instance(json.loads(p.read_text()))
+
+
+def cmd_rm(args):
+    for cid in [a for a in args if not a.startswith("-")]:
+        p = STATE / "containers" / cid / "meta.json"
+        if p.exists():
+            stop_instance(json.loads(p.read_text()))
+            rmtree(p.parent)
+
+
+def cmd_rmi(args):
+    for ref in [a for a in args if not a.startswith("-")]:
+        p = STATE / "images" / f"{ref_key(ref)}.json"
+        if not p.exists():
+            continue
+        image = json.loads(p.read_text())
+        p.unlink()
+        if image.get("committed"):
+            rmtree(image["rootfs"])
+
+
+def main():
+    if len(sys.argv) < 2:
+        die("usage: docker run|exec|cp|commit|stop|rm|rmi ...", 125)
+    sub, args = sys.argv[1], sys.argv[2:]
+    handlers = {
+        "run": cmd_run,
+        "exec": cmd_exec,
+        "cp": cmd_cp,
+        "commit": cmd_commit,
+        "stop": cmd_stop,
+        "rm": cmd_rm,
+        "rmi": cmd_rmi,
+    }
+    if sub not in handlers:
+        die(f"unsupported subcommand: {sub}", 125)
+    STATE.mkdir(parents=True, exist_ok=True)
+    handlers[sub](args)
+
+
+if __name__ == "__main__":
+    main()

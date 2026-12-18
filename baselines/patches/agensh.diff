@@ -1,0 +1,47 @@
+diff --git a/agent/acp_bridge.py b/agent/acp_bridge.py
+index af85695..563722d 100755
+--- a/agent/acp_bridge.py
++++ b/agent/acp_bridge.py
+@@ -22,6 +22,8 @@ child_cmd = sys.argv[5:]
+ child_uid, child_gid = int(os.environ['ACP_CHILD_UID']), int(os.environ['ACP_CHILD_GID'])
+ if child_uid == 0:
+     sys.exit('ACP child must run as a non-root user')
++# Workers run unprivileged in a bwrap sandbox, so the child keeps the bridge's own user.
++same_user = os.getuid() != 0
+ state_root = Path(os.environ.get('AGENT_HOME', '/opt/data')).absolute()
+ archive = begin(state_root)
+ stopping = threading.Event()
+@@ -35,7 +37,8 @@ except FileNotFoundError:
+ server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+ server.bind(sock_path)
+ os.chmod(sock_path, 0o660)
+-os.chown(sock_path, sock_uid, sock_gid)
++if not same_user:
++    os.chown(sock_path, sock_uid, sock_gid)
+ server.listen(8)
+ print(f'[acp-bridge] listening at {sock_path}', file=sys.stderr, flush=True)
+ 
+@@ -52,8 +55,11 @@ def stop_processes(proc):
+             for path in Path('/proc').glob('[0-9]*/status'):
+                 try:
+                     uid = next(line.split()[1] for line in path.read_text().splitlines() if line.startswith('Uid:'))
+-                    if int(uid) == child_uid:
+-                        os.kill(int(path.parent.name), sig)
++                    pid = int(path.parent.name)
++                    # Same user: spare the sandbox init, this bridge and its wrapper.
++                    if (same_user and pid not in (1, os.getpid(), os.getppid()) and int(uid) == os.getuid()) or \
++                            (not same_user and int(uid) == child_uid):
++                        os.kill(pid, sig)
+                 except (FileNotFoundError, ProcessLookupError):
+                     pass
+         if sig == signal.SIGTERM and proc is not None:
+@@ -75,7 +81,8 @@ def serve(client, peer):
+                 return
+             try:
+                 proc = subprocess.Popen(child_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+-                    stderr=sys.stderr, bufsize=0, close_fds=True, user=child_uid, group=child_gid,
++                    stderr=sys.stderr, bufsize=0, close_fds=True,
++                    **({} if same_user else dict(user=child_uid, group=child_gid)),
+                     start_new_session=True)
+                 break
+             except OSError as error:

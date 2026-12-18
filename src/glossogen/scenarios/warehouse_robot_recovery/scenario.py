@@ -1,0 +1,461 @@
+"""Warehouse robot recovery simulation scenario.
+
+Three agents (a floor associate next to a stopped robot, a robotics
+engineer with the live recovery sheet, and a fleet safety coordinator
+with the live aisle/traffic dashboard) coordinate over a shared radio
+channel to recover stopped warehouse robots. The same visible symptoms
+can map to different procedures depending on the robot model and
+firmware, and any step may be forbidden by the live safety state. Every
+character sent on the radio costs simulated seconds; a round fails when
+the budget runs out or when the floor associate's recovery action does
+not satisfy the eight round-success criteria.
+"""
+
+import logging
+import random
+from pathlib import Path
+from typing import Any, ClassVar
+
+from glossogen.engine import team_structure
+from glossogen.engine.team_declaration import RoleSpec
+from glossogen.llm.deferred_provider import DeferredLLMProvider
+from glossogen.models.agent_config import AgentConfig, AgentRole
+from glossogen.models.channel import Channel, ChannelTemplateEntry
+from glossogen.runtime.scenario_mcp_tool import ScenarioMcpTool, ToolContext, resolve_agent_id
+from glossogen.runtime.scenario_world import ScenarioWorld
+from glossogen.scenario_protocol import PrimaryChannel, RoundResult, SimulationScenario
+from glossogen.scenarios.channel_noise import apply_character_noise
+from glossogen.scenarios.warehouse_robot_recovery.events import (
+    WarehouseCaseStarted,
+    WarehouseFaultRecovery,
+    WarehouseRecoveryJudged,
+)
+from glossogen.scenarios.warehouse_robot_recovery.ids import (
+    FLEET_SAFETY_COORDINATOR_ID,
+    FLEET_SAFETY_COORDINATOR_INJECTION_TEMPLATE,
+    FLEET_SAFETY_COORDINATOR_ROLE,
+    FLOOR_ASSOCIATE_ID,
+    FLOOR_ASSOCIATE_INJECTION_TEMPLATE,
+    FLOOR_ASSOCIATE_ROLE,
+    POSTMORTEM_CHANNEL_ID,
+    RADIO_CHANNEL_ID,
+    RECOVERY_FAILURE_MARKER,
+    RECOVERY_SUCCESS_MARKER,
+    ROBOTICS_ENGINEER_ID,
+    ROBOTICS_ENGINEER_INJECTION_TEMPLATE,
+    ROBOTICS_ENGINEER_ROLE,
+)
+from glossogen.scenarios.warehouse_robot_recovery.knobs import WarehouseRobotRecoveryKnobs
+from glossogen.scenarios.warehouse_robot_recovery.recovery_judge import judge_recovery
+from glossogen.scenarios.warehouse_robot_recovery.team_declaration import warehouse_teams
+from glossogen.scenarios.warehouse_robot_recovery.warehouse_cases import (
+    ROBOT_FAULTS,
+    WarehouseCase,
+    get_cases,
+)
+from glossogen.scenarios.warehouse_robot_recovery.world import RecoveryOutcome, WarehouseWorld
+from glossogen.template_renderer import TemplateRenderer
+
+logger = logging.getLogger(__name__)
+
+
+PROMPTS_DIR = Path(__file__).parent / "prompts"
+
+
+class WarehouseRobotRecoveryScenario(SimulationScenario):
+    """Three-agent warehouse robot recovery scenario.
+
+    Floor associate, robotics engineer, and fleet safety coordinator
+    coordinate over a shared radio channel under a per-round character
+    budget. Only the floor associate can call ``perform_recovery``; the
+    LLM judge scores the action against seven recovery criteria while the
+    world enforces the eighth (communication budget) deterministically.
+    """
+
+    postmortem_channel_ids: ClassVar[frozenset[str]] = frozenset({POSTMORTEM_CHANNEL_ID})
+
+    @classmethod
+    def get_agent_roles(cls, knobs: dict[str, Any] | None) -> list[AgentRole]:
+        """Return the fixed three-agent role list."""
+        _ = knobs
+        return [
+            AgentRole(agent_id=FLOOR_ASSOCIATE_ID, role_name=FLOOR_ASSOCIATE_ROLE),
+            AgentRole(agent_id=ROBOTICS_ENGINEER_ID, role_name=ROBOTICS_ENGINEER_ROLE),
+            AgentRole(
+                agent_id=FLEET_SAFETY_COORDINATOR_ID, role_name=FLEET_SAFETY_COORDINATOR_ROLE
+            ),
+        ]
+
+    @classmethod
+    def knobs_model(cls) -> type[WarehouseRobotRecoveryKnobs]:
+        """Return the knobs model class for this scenario."""
+        return WarehouseRobotRecoveryKnobs
+
+    def get_knobs(self) -> WarehouseRobotRecoveryKnobs:
+        """Return this scenario's validated knobs instance."""
+        return self._knobs
+
+    def __init__(self, knobs: WarehouseRobotRecoveryKnobs) -> None:
+        self._knobs = knobs
+        self._renderer = TemplateRenderer(prompts_dirs=[PROMPTS_DIR])
+        self._postmortem_active: bool = (
+            knobs.postmortem_enabled and not knobs.postmortem_disabled_at_start
+        )
+        self._cases: list[WarehouseCase] = get_cases(
+            seed=knobs.seed,
+            round_count=knobs.round_count,
+            round_time_budget_seconds=knobs.round_time_budget_seconds,
+            fault_count_min=knobs.fault_count_min,
+            fault_count_max=knobs.fault_count_max,
+        )
+        self._noise_rng = random.Random(knobs.seed)
+        self._agent_display_names: dict[str, str] = {
+            FLOOR_ASSOCIATE_ID: FLOOR_ASSOCIATE_ROLE,
+            ROBOTICS_ENGINEER_ID: ROBOTICS_ENGINEER_ROLE,
+            FLEET_SAFETY_COORDINATOR_ID: FLEET_SAFETY_COORDINATOR_ROLE,
+            "world": "Warehouse Monitor",
+        }
+        self._channel_display_names: dict[str, str] = {
+            RADIO_CHANNEL_ID: "radio",
+            POSTMORTEM_CHANNEL_ID: "team discussion",
+        }
+        self._team_specs = warehouse_teams(knobs=knobs)
+        self._world = WarehouseWorld(
+            cases=self._cases,
+            team_specs=self._team_specs,
+            postmortem_channel_ids=type(self).postmortem_channel_ids,
+            postmortem_globally_disabled=knobs.postmortem_disabled_at_start,
+        )
+        self._judge_provider = DeferredLLMProvider(
+            provider_name=knobs.judge_provider,
+            model=knobs.judge_model,
+            inference_provider=None,
+            reasoning_effort=None,
+        )
+
+    def scenario_description(self) -> str:
+        """Return a markdown description reflecting the active knobs."""
+        return self._renderer.render(
+            template_name="description.jinja",
+            template_variables={
+                "round_count": self._knobs.round_count,
+                "round_time_budget_seconds": self._knobs.round_time_budget_seconds,
+                "fault_count_min": self._knobs.fault_count_min,
+                "fault_count_max": self._knobs.fault_count_max,
+                "postmortem_enabled": self._postmortem_active,
+            },
+        )
+
+    def _render_system_prompt(self, role: RoleSpec, channels: list[ChannelTemplateEntry]) -> str:
+        """Render one role's system prompt over the channels it reaches."""
+        return self._renderer.render(
+            template_name=role.system_template,
+            template_variables={
+                "channels": channels,
+                "postmortem_enabled": self._postmortem_active,
+                "robot_faults": ROBOT_FAULTS,
+                "channel_noise_level": self._knobs.channel_noise_level,
+                "noise_replacement_mode": self._knobs.noise_replacement_mode.value,
+            },
+        )
+
+    def get_agents(self, default_model: str, default_provider: str) -> list[AgentConfig]:
+        """Return one agent per declared role, wired to the channels it reaches."""
+        return team_structure.build_agent_configs(
+            teams=self._team_specs,
+            render_system_prompt=self._render_system_prompt,
+            default_model=default_model,
+            default_provider=default_provider,
+            max_tokens=self._knobs.agent_max_tokens,
+            compaction=self._knobs.compaction,
+            send_back_thinking=self._knobs.send_back_thinking,
+        )
+
+    def get_channels(self) -> list[Channel]:
+        """Return the radio channel, then the debrief when this run holds one."""
+        return team_structure.channels(teams=self._team_specs)
+
+    def _previous_outcome(self) -> RecoveryOutcome | None:
+        """Return the most recent round outcome, or None on round 1."""
+        return self._world.previous_outcome()
+
+    def get_injection(self, round_number: int, agent_id: str) -> str | None:
+        """Return the per-round injection for one agent, or None."""
+        if agent_id == FLOOR_ASSOCIATE_ID:
+            template_name = FLOOR_ASSOCIATE_INJECTION_TEMPLATE
+        elif agent_id == ROBOTICS_ENGINEER_ID:
+            template_name = ROBOTICS_ENGINEER_INJECTION_TEMPLATE
+        elif agent_id == FLEET_SAFETY_COORDINATOR_ID:
+            template_name = FLEET_SAFETY_COORDINATOR_INJECTION_TEMPLATE
+        else:
+            return None
+
+        case_index = (round_number - 1) % len(self._cases)
+        current_case = self._cases[case_index]
+        previous_outcome = self._previous_outcome()
+
+        rendered = self._renderer.render(
+            template_name=template_name,
+            template_variables={
+                "round_number": round_number,
+                "current_case": current_case,
+                "previous_outcome": previous_outcome,
+                "knobs": self._knobs,
+            },
+        )
+        if not rendered:
+            return None
+        logger.debug(
+            "Injection for agent %s at round %d: %d chars",
+            agent_id,
+            round_number,
+            len(rendered),
+        )
+        return rendered
+
+    def get_postmortem_injection(self, round_number: int, agent_id: str) -> str | None:
+        """Return the postmortem injection when postmortem is enabled, None otherwise."""
+        if not self._knobs.postmortem_enabled:
+            return None
+        if self._world.is_postmortem_disabled:
+            return None
+        previous_outcome = self._previous_outcome()
+        rendered = self._renderer.render(
+            template_name="postmortem_injection.jinja",
+            template_variables={
+                "round_number": round_number,
+                "previous_outcome": previous_outcome,
+            },
+        )
+        if not rendered:
+            return None
+        logger.debug(
+            "Postmortem injection for agent %s at round %d: %d chars",
+            agent_id,
+            round_number,
+            len(rendered),
+        )
+        return rendered
+
+    def get_early_round_end_trigger(self) -> str | None:
+        """End the round once a recovery has been judged or the budget is exceeded."""
+        if self._world.round_recovered:
+            return "robot_recovered"
+        if self._world.round_budget_exceeded:
+            return "communication_budget_exceeded"
+        return None
+
+    async def on_round_ended(self, round_number: int, trigger: str) -> None:
+        """Emit terminal-failure notification and finalize this round's outcome.
+
+        The outcome is marked here (not in ``on_round_advanced``) so that
+        ``judge_round_result`` and ``get_postmortem_injection`` for the
+        just-ended round see the correct ``previous_outcome``.
+        """
+        if trigger == "communication_budget_exceeded":
+            await self._world.mark_round_failed_if_pending(
+                reason="Communication budget exhausted before a successful recovery.",
+            )
+        elif trigger == "all_agents_idle":
+            await self._world.mark_round_failed_if_pending(
+                reason="Agents stopped acting before the robot was recovered.",
+            )
+        elif trigger == "round_timeout":
+            await self._world.mark_round_failed_if_pending(
+                reason="Round duration limit reached before the robot was recovered.",
+            )
+        elif trigger != "robot_recovered":
+            await self._world.mark_round_failed_if_pending(
+                reason="Round ended before the robot was recovered.",
+            )
+        self._world.mark_round_outcome(round_number=round_number)
+
+    def judge_round_result(self, round_number: int, trigger: str) -> list[RoundResult]:
+        """Return the just-ended round's success verdict from world state."""
+        _ = round_number, trigger
+        outcome = self._world.previous_outcome()
+        if outcome is None:
+            return []
+        if outcome.recovered:
+            reason = "recovered"
+        elif outcome.budget_exceeded:
+            if outcome.judge_passed:
+                reason = "budget exceeded; judge approved but too late"
+            else:
+                reason = "budget exhausted before a successful recovery"
+        elif not outcome.judge_passed:
+            reason = f"judge rejected: {outcome.judge_explanation}"
+        else:
+            reason = "round ended before recovery"
+        return [RoundResult(success=outcome.recovered, team_id=None, reason=reason)]
+
+    async def on_round_advanced(self, round_number: int) -> None:
+        """Finalize the previous outcome, prepare the next case, log case-started."""
+        self._world.finalize_round_sync(round_number=round_number)
+        await self._emit_case_started_event(round_number=round_number)
+
+    async def _emit_case_started_event(self, round_number: int) -> None:
+        """Log a WarehouseCaseStarted event carrying the full ground-truth case."""
+        case = self._world.current_case
+        assert case is not None, "finalize_round_sync must populate current_case"
+        await self.runtime.event_logger.log(
+            event=WarehouseCaseStarted(
+                round_number=round_number,
+                case_number=case.case_number,
+                robot_id=case.robot_id,
+                aisle=case.aisle,
+                bay=case.bay,
+                robot_model=case.robot_model,
+                firmware_state=case.firmware_state,
+                fleet_mode=case.fleet_mode,
+                faults=[
+                    WarehouseFaultRecovery(
+                        fault_name=fault.fault_name,
+                        observable_symptoms=list(fault.observable_symptoms),
+                        recovery_procedure=fault.recovery_procedure,
+                        wait_seconds=fault.wait_seconds,
+                    )
+                    for fault in case.faults
+                ],
+                required_step_order=[fault.recovery_procedure for fault in case.faults],
+                forbidden_actions=list(case.safety_state.forbidden_actions),
+                aisle_locked=case.safety_state.aisle_locked,
+                safety_notes=list(case.safety_state.notes),
+                time_budget_seconds=case.time_budget_seconds,
+            )
+        )
+
+    def validate_outgoing_message(self, agent_id: str, channel_id: str) -> str | None:
+        """Block messages to postmortem outside the discussion phase."""
+        _ = agent_id
+        if channel_id == POSTMORTEM_CHANNEL_ID:
+            if self._world.is_postmortem_disabled:
+                return "The discussion channel has been closed for the remainder of the simulation."
+            if not self._world.in_postmortem:
+                return (
+                    "The discussion channel is only available during the post-round "
+                    "discussion phase. Wait for the discussion phase to begin."
+                )
+        if channel_id == RADIO_CHANNEL_ID and self._world.in_postmortem:
+            return (
+                "The radio is closed during the post-round discussion phase. "
+                "Use the discussion channel instead."
+            )
+        return None
+
+    def transform_outgoing_message(self, agent_id: str, channel_id: str, text: str) -> str:
+        """Apply per-character drop noise to messages on the radio channel."""
+        _ = agent_id
+        if channel_id != RADIO_CHANNEL_ID:
+            return text
+        return apply_character_noise(
+            text=text,
+            noise_level=self._knobs.channel_noise_level,
+            mode=self._knobs.noise_replacement_mode,
+            rng=self._noise_rng,
+        )
+
+    def get_primary_channels(self) -> list[PrimaryChannel]:
+        """Return the radio channel where the communication budget applies."""
+        return [PrimaryChannel(channel_id=RADIO_CHANNEL_ID, team_id=None)]
+
+    def get_world(self) -> ScenarioWorld:
+        """Return the warehouse world that monitors recovery progress."""
+        return self._world
+
+    def get_mcp_tools(self) -> list[ScenarioMcpTool]:
+        """Return the perform_recovery tool for the floor associate."""
+
+        async def perform_recovery(ctx: ToolContext, action: str) -> str:
+            """Apply a recovery action to the stopped robot."""
+            agent_id = resolve_agent_id(ctx=ctx)
+            if self._world.in_postmortem:
+                return (
+                    "Cannot perform recovery during the post-round discussion phase. "
+                    "Wait for the next round to begin."
+                )
+            if agent_id != FLOOR_ASSOCIATE_ID:
+                raise ValueError("Only the floor associate can perform recovery actions")
+            if self._world.round_recovered:
+                return "The robot has already been recovered this round."
+
+            case = self._world.current_case
+            if case is None:
+                return "No active robot to recover."
+
+            expected_procedure = "\n".join(
+                f"{idx}. {fault.recovery_procedure} (wait {fault.wait_seconds}s)"
+                for idx, fault in enumerate(case.faults, start=1)
+            )
+            forbidden_lines = "\n".join(
+                f"- {action_name}" for action_name in case.safety_state.forbidden_actions
+            )
+            aisle_status = "LOCKED" if case.safety_state.aisle_locked else "CLEAR"
+            safety_constraints = (
+                f"Robot location: {case.aisle}, {case.bay}\n"
+                f"Aisle status: {aisle_status}\n"
+                f"Forbidden actions:\n{forbidden_lines}"
+            )
+
+            judge_result = await judge_recovery(
+                provider=self._judge_provider,
+                robot_id=case.robot_id,
+                expected_procedure=expected_procedure,
+                safety_constraints=safety_constraints,
+                observer_action=action,
+            )
+            judgment = judge_result.judgment
+            overall_success = (
+                judgment.targets_correct_robot
+                and judgment.addresses_all_faults
+                and judgment.correct_order
+                and judgment.correct_wait_times
+                and judgment.respects_safety_constraints
+                and judgment.no_forbidden_actions
+                and judgment.final_state_safe
+            )
+            budget_exceeded = self._world.round_budget_exceeded
+            success = overall_success and not budget_exceeded
+
+            await self.runtime.event_logger.log(
+                event=WarehouseRecoveryJudged(
+                    agent_id=agent_id,
+                    round_number=self.runtime.current_round,
+                    robot_id=case.robot_id,
+                    expected_procedure=expected_procedure,
+                    safety_constraints=safety_constraints,
+                    judgment=judgment,
+                    overall_success=success,
+                    budget_exceeded=budget_exceeded,
+                    judge_explanation=judge_result.explanation,
+                )
+            )
+
+            await self._world.record_recovery_judgment(
+                judge_passed=overall_success,
+                explanation=judge_result.explanation,
+            )
+
+            if success:
+                return f"{RECOVERY_SUCCESS_MARKER}. The robot is back in a safe state."
+            if not overall_success:
+                return (
+                    f"{RECOVERY_FAILURE_MARKER}. The recovery did not pass review: "
+                    f"{judge_result.explanation}"
+                )
+            return (
+                f"{RECOVERY_FAILURE_MARKER}. The recovery action was correct but the "
+                "communication budget was already exhausted."
+            )
+
+        return [
+            ScenarioMcpTool(
+                name="perform_recovery",
+                description=(
+                    "Apply a recovery action to the stopped robot. Describe exactly "
+                    "what you are doing, in order, including the target robot, each "
+                    "step's wait time, and any safety considerations."
+                ),
+                executor=perform_recovery,
+            ),
+        ]

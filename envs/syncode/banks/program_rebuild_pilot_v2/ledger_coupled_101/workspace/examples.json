@@ -1,0 +1,32 @@
+[
+  {
+    "request": {
+      "sources": {}
+    },
+    "expected": {
+      "stdout": "{\"totals\": []}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  {
+    "request": {
+      "sources": {
+        "north": [
+          {
+            "tenant": "101",
+            "id": "a",
+            "ts": 20,
+            "amt": 7,
+            "cur": "USD"
+          }
+        ]
+      }
+    },
+    "expected": {
+      "stdout": "{\"totals\": [{\"amount\": 7, \"tenant\": \"101\"}]}\n",
+      "stderr": "",
+      "returncode": 0
+    }
+  }
+]

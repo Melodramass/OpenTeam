@@ -1,0 +1,75 @@
+# ARM64 port of programbench/rvben_1776_rumdl.2d75c4d:task_cleanroom_v6.
+# Base: pb_base_arm64.sif (official layers 0-17 are identical across tasks; rebuilt for arm64).
+# Task layer: the official /workspace documents, unchanged (README.md, LICENSE, rumdl.toml.example, docs/, and the
+# assets/ that the official layer 19 injects from its eval-assets branch; see rvben__rumdl.2d75c4d.json).
+# The official task layer installs no apt packages.
+# The reference is rebuilt for arm64 from the upstream source at the task commit 2d75c4d with the command of the
+# official build.sh (from the "build" branch in layer 18's git; that branch is the same tree plus build.sh, minus
+# benchmark/, .github/workflows/ and npm/rumdl/bin, which cargo does not read): `cargo build --release --locked`
+# with the toolchain rust-toolchain.toml pins (Rust 1.91.0) and the release profile of Cargo.toml (lto, strip,
+# opt-level "z", codegen-units 1). The only difference is that the build is offline: Rust 1.91.0 comes from its
+# release tarball and the crates from `cargo vendor` (cargo checks each one against Cargo.lock).
+# What the official amd64 reference shows: "rumdl 0.1.13", stripped, links only libgcc_s, libm and libc; the
+# linguist language list (data/languages.yml, deleted by layer 19) is compiled in.
+
+Bootstrap: localimage
+From: ../pb_base_arm64.sif
+Stage: build
+
+%files
+    ../src/rumdl-2d75c4d.tar.gz /opt/src.tar.gz
+    ../src/rumdl-2d75c4d-vendor.tar.gz /opt/vendor.tar.gz
+    ../src/rust-1.91.0-aarch64-unknown-linux-gnu.tar.xz /opt/rust.tar.xz
+
+%post
+    set -eux
+    mkdir -p /opt/rust-installer && tar --no-same-owner -xJf /opt/rust.tar.xz -C /opt/rust-installer --strip-components=1
+    /opt/rust-installer/install.sh --prefix=/opt/rust-1.91.0 --disable-ldconfig --without=rust-docs
+    export PATH=/opt/rust-1.91.0/bin:$PATH RUSTC=/opt/rust-1.91.0/bin/rustc CARGO_HOME=/tmp/cargo_home
+    rustc --version | grep -q '^rustc 1\.91\.0 '
+    rm -rf /workspace && mkdir /workspace && cd /workspace
+    tar --no-same-owner -xzf /opt/src.tar.gz --strip-components=1
+    tar --no-same-owner -xzf /opt/vendor.tar.gz
+    mkdir -p .cargo
+    printf '[source.crates-io]\nreplace-with = "vendored-sources"\n\n[source.vendored-sources]\ndirectory = "vendor"\n' > .cargo/config.toml
+    # The official build.sh, with --offline added.
+    cargo build --release --locked --offline
+    mkdir -p /opt/out && cp target/release/rumdl /opt/out/executable
+    # Acceptance checks: version, the same shared libraries as the official reference, stripped.
+    /opt/out/executable --version
+    /opt/out/executable --version | grep -qx 'rumdl 0.1.13'
+    readelf -d /opt/out/executable | grep NEEDED
+    for l in libgcc_s.so.1 libm.so.6 libc.so.6; do
+        readelf -d /opt/out/executable | grep -q "NEEDED.*\[$l\]"
+    done
+    if readelf -d /opt/out/executable | grep NEEDED | grep -vE 'libgcc_s|libm\.|libc\.|ld-linux'; then
+        echo "unexpected shared library"; exit 1
+    fi
+    if readelf -S /opt/out/executable | grep -q '\.symtab'; then echo "not stripped"; exit 1; fi
+    printf '# Title\n\nSome text with trailing space \n' > /tmp/t.md
+    /opt/out/executable check /tmp/t.md || true
+
+Bootstrap: localimage
+From: ../pb_base_arm64.sif
+Stage: final
+
+%files from build
+    /opt/out/executable /opt/pbench/executable
+
+%files
+    files /opt/pbench/files
+
+%post
+    set -eux
+    /opt/pbench/executable --version
+    chmod 0111 /opt/pbench/executable
+    mkdir -p /opt/pbench/seed && cp -a /opt/pbench/files/. /opt/pbench/seed/ && rm -rf /opt/pbench/files
+    chmod -R a+rX /opt/pbench/seed
+    # Same as the official task layer: a fresh repository with one "Initial commit" of the documents.
+    cd /opt/pbench/seed && git init -q && git add -A && git commit -q -m 'Initial commit'
+    ln -s /opt/pbench/executable /opt/pbench/seed/executable
+    echo "rvben__rumdl.2d75c4d" > /opt/pbench/instance_id
+
+%labels
+    programbench.instance rvben__rumdl.2d75c4d
+    programbench.official_image programbench/rvben_1776_rumdl.2d75c4d:task_cleanroom_v6

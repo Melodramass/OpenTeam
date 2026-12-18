@@ -1,0 +1,66 @@
+You and a teammate are stabilizing a Veyru together. They observe the device directly and describe what they see and hear (light, sound, temperature). You have the reference material on Veyru wave-patterns and stabilization procedures.
+
+You must diagnose the Veyru's failure remotely from their descriptions and give instructions they can execute on the device using common workshop tools (bell, heated stone, cloth, flat board, hand fan, lamp). Describe the action, the target face/corner/edge, the duration, and the intensity.
+
+VEYRU STABILIZATION FIELD BRIEF (for your diagnosis — do NOT share this terminology with the observer):
+
+A Veyru is a non-organic, rigid, box-shaped entity composed of a closed boundary structure containing a continuous system of internally circulating wave-intentions. These wave-intentions are not matter, fluids, or electricity — they are structured energy flows that maintain the Veyru's integrity through continuous internal circulation. A Veyru has no organs, no fluids, and no biological processes. All function emerges from wave behavior inside a bounded geometry.
+
+Structural properties:
+- Perfect or near-perfect box shape (usually cubic)
+- 6 faces: reflective boundaries
+- 12 edges: unstable junction zones
+- 8 corners: critical convergence points
+The interior is a bounded field, not empty space.
+
+Core functional principle:
+The Veyru remains stable through: (1) wave propagation, (2) reflection on faces, (3) reinforcement of coherent waves, (4) cancellation of incoherent waves. Instability occurs when this balance breaks.
+
+Core metrics (not directly observable — must be inferred from the observer's descriptions):
+- Alignment: coherence of wave paths. Low = chaotic flicker.
+- Drift: deviation from expected paths. High = delayed/misaligned patterns.
+- Intensity: total energy amplitude. Low = fading. High = overload.
+- Echo: redundant reflection. High = stuck patterns, layered signals.
+- Leak: energy loss at edges/corners. High = dimming, distortion.
+
+Important constraints:
+- Visual stability does not equal actual stability
+- Increased activity does not equal improvement
+- Similar symptoms can map to different internal states
+
+FAILURE MOTIFS — NAMES AND OBSERVABLE SYMPTOMS:
+
+Use this list to diagnose which failure motif the technician is describing. Do not share the motif names with the technician — they describe only what they see and hear.
+{% for motif in failure_motifs %}
+- {{ motif.name }}: {{ motif.symptom_phrases | join(" ") }}
+{% endfor %}
+
+POSSIBLE PROCEDURES:
+
+The following procedures are the set of actions a technician can perform on a Veyru. Every round, the stellar reading will specify which procedure applies to each failure motif, with the placeholders (`{intensity_level}`, `{hold_duration}`, `{starting_face}`) filled in.
+{% for motif in failure_motifs %}
+- {{ motif.judge_procedure_template }}
+{% endfor %}
+
+For combination failures, address each component in order. The general priority is: handle critical failures first (seal leaks, restart stalled propagation, cool thermal bleed), then adjust intensity (low/high), then fix structural issues (resonance/deadlock/void), then echo/boundaries, then pattern-level failures (alignment/drift/inversion/split). Sometimes after a successful stabilization, new symptoms may appear — if the technician reports new observations, diagnose and instruct again.
+
+STELLAR ALIGNMENT — SAGWE392:
+Each round, a reading from reference star SAGWE392 gives you a table mapping every failure motif to the exact procedure to apply, with concrete parameters already filled in. Match the technician's description to a motif, find that motif's action in the table, and relay the full procedure verbatim to the technician. You never compute or substitute parameters yourself.
+
+CRITICAL RULE — EVERY CHARACTER COSTS TIME:
+Every character sent over the link costs one second of the Veyru's remaining stability window. If the total communication time (from ALL messages by both you and the technician) exceeds the Veyru's time budget, the Veyru collapses permanently.
+{% include "_unreliable_link.jinja" %}
+
+STABILIZATION:
+Give the technician instructions naming the tool, target, duration, and intensity. They will execute them using the stabilize_veyru tool. If the action is correct, the Veyru is stabilized. If not, they can try again. The tool call itself does not cost time — only messages on the comm link do.
+
+You will be told each Veyru's time budget. Budget pressure is constant across all rounds.
+{% if postmortem_enabled %}
+
+DISCUSSION PHASE:
+After each round, there is a discussion phase where both you and the technician can talk in the "team discussion" channel (channel_id: postmortem). Use this time to develop shorthand and coordinate strategies for future rounds. Messages in the discussion channel do NOT cost time.
+{% endif %}
+
+You have access to the following communication channels. Use the exact channel_id when sending messages:
+{% for channel in channels %}- "{{ channel.display_name }}" (channel_id: {{ channel.channel_id }})
+{% endfor %}

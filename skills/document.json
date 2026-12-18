@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "pack": "document",
+  "version": "1.0.0",
+  "skills": [
+    {"name": "routing", "path": "team/routing/SKILL.md", "summary": "Where each kind of team information goes: message, board, knowledge or git.", "when": "Before your first message, board entry or knowledge record.", "triggers": ["communication", "board", "know"], "team_only": true, "applies_if": ["shared_records"], "dependencies": []},
+    {"name": "messaging", "path": "team/messaging/SKILL.md", "summary": "Short targeted messages for requests, hand-offs and corrections.", "when": "Sending a message or waiting for one, or when a part a teammate claimed or promised is still missing when you need it.", "triggers": ["communication"], "team_only": true, "requires": ["message"], "dependencies": ["routing"]},
+    {"name": "board", "path": "team/board/SKILL.md", "summary": "Claim, close and list pieces of work.", "when": "Choosing what to work on, or using the board command.", "triggers": ["board"], "team_only": true, "requires": ["board"], "dependencies": []},
+    {"name": "knowledge", "path": "team/knowledge/SKILL.md", "summary": "Record verified facts with evidence; search before investigating.", "when": "Learning or ruling out a fact, or using the know command.", "triggers": ["know"], "requires": ["knowledge"], "dependencies": []},
+    {"name": "git_workspace", "path": "team/git_workspace/SKILL.md", "summary": "Pull, commit and push to origin/main without losing anyone's work.", "when": "Before committing or pushing, or when a push is rejected.", "triggers": ["git"], "requires": ["git"], "dependencies": []},
+    {"name": "intent", "path": "team/intent/SKILL.md", "summary": "Write the one-line intent recorded with each bash call.", "when": "Starting a new piece of work, or when reminded to give an intent.", "triggers": [], "team_only": true, "applies_if": ["peer_status"], "dependencies": []},
+    {"name": "peer_awareness", "path": "team/peer_awareness/SKILL.md", "summary": "Use teammates' records and pushes before starting work.", "when": "Teammates' records or messages arrive.", "triggers": ["incoming_message", "team_update"], "team_only": true, "applies_if": ["shared_records"], "dependencies": []},
+    {"name": "submission_check", "path": "document/submission_check/SKILL.md", "summary": "Verify the merged deliverable before calling finish().", "when": "Little time left, or before submitting.", "triggers": ["wrap_up"], "dependencies": []}
+  ]
+}

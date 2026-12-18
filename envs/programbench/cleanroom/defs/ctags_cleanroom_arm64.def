@@ -1,0 +1,68 @@
+# ARM64 port of programbench/universal-ctags_1776_ctags.243595e:task_cleanroom_v6.
+# Base: pb_base_arm64.sif (official layers 0-17 are identical across tasks; rebuilt for arm64).
+# Task layer: the official /workspace documents, unchanged (extracted from layers 18-19 of the official image,
+# see ctags_cleanroom_v6.json), the runtime libraries the official layer installs (libjansson4, libyaml-0-2,
+# same apt command), and the reference ctags rebuilt for arm64 from the same commit.
+# What the official amd64 reference shows: Universal Ctags 6.2.0 (commit 243595e), gcc 11.4.0, -g -O2 -std=gnu99
+# (autotools defaults), built in /workspace, linked to libxml2, jansson, yaml, seccomp, pcre2.
+
+Bootstrap: localimage
+From: ../pb_base_arm64.sif
+Stage: build
+
+%files
+    ../src/ctags-243595e.tar.gz /opt/src.tar.gz
+
+%post
+    set -eux
+    export DEBIAN_FRONTEND=noninteractive
+    # Build-only: fakeroot without subuid ranges cannot switch to the _apt user.
+    echo 'APT::Sandbox::User "root";' > /etc/apt/apt.conf.d/00build-sandbox
+    apt-get update
+    apt-get install -y --no-install-recommends autoconf automake libxml2-dev libjansson-dev libyaml-dev \
+        libseccomp-dev libpcre2-dev
+    rm -rf /workspace && mkdir /workspace && cd /workspace
+    tar xzf /opt/src.tar.gz --strip-components=1
+    ./autogen.sh
+    ./configure
+    make -j"$(nproc)"
+    mkdir -p /opt/out && cp ctags /opt/out/executable
+    # Acceptance checks: version, the same shared libraries as the official reference, and the features they give.
+    /opt/out/executable --version | head -1 | grep -q '^Universal Ctags 6.2.0'
+    for l in libxml2.so.2 libjansson.so.4 libyaml-0.so.2 libseccomp.so.2 libpcre2-8.so.0; do
+        readelf -d /opt/out/executable | grep -q "NEEDED.*\[$l\]"
+    done
+    for f in xpath json interactive sandbox yaml pcre2 iconv optscript; do
+        /opt/out/executable --list-features | grep -qw "$f"
+    done
+    /opt/out/executable --list-features
+
+Bootstrap: localimage
+From: ../pb_base_arm64.sif
+Stage: final
+
+%files from build
+    /opt/out/executable /opt/pbench/executable
+
+%files
+    files/COPYING /opt/pbench/seed/COPYING
+    files/README.md /opt/pbench/seed/README.md
+
+%post
+    set -eux
+    # Same packages and command as the official task layer (its /var/log/apt/history.log).
+    echo 'APT::Sandbox::User "root";' > /etc/apt/apt.conf.d/00build-sandbox
+    apt-get update -qq
+    apt-get install -y -qq --no-install-recommends libjansson4 libyaml-0-2
+    rm -f /etc/apt/apt.conf.d/00build-sandbox
+    /opt/pbench/executable --version | head -1
+    chmod 0111 /opt/pbench/executable
+    chmod -R a+rX /opt/pbench/seed
+    # Same as the official task layer: a fresh repository with one "Initial commit" of the documents.
+    cd /opt/pbench/seed && git init -q && git add -A && git commit -q -m 'Initial commit'
+    ln -s /opt/pbench/executable /opt/pbench/seed/executable
+    echo "universal-ctags__ctags.243595e" > /opt/pbench/instance_id
+
+%labels
+    programbench.instance universal-ctags__ctags.243595e
+    programbench.official_image programbench/universal-ctags_1776_ctags.243595e:task_cleanroom_v6

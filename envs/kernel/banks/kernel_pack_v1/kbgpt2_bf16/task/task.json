@@ -1,0 +1,17 @@
+{
+ "problems": [
+  {
+   "name": "gpt2_bs1_seq1023",
+   "file": "problems/gpt2_bs1_seq1023.py",
+   "source": "level4/16_gpt2_bs1_seq1023.py",
+   "ref_ms": 7.5115
+  }
+ ],
+ "precision": "bfloat16",
+ "atol": 0.01,
+ "rtol": 0.01,
+ "weight_seed": 42,
+ "correct_trials": 3,
+ "fail_speedup": 0.5,
+ "l2_flush_mb": 256
+}

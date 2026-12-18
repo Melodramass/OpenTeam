@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "browsecomp-plus-env"
+version = "0.1.0"
+description = "BrowseComp-Plus questions as env_bridge instances, with the official retriever and judge."
+requires-python = ">=3.12"
+dependencies = ["glossogen", "httpx>=0.28.1"]
+
+# Instances of version browsecomp_v1 (one question, answered in ANSWER.md) run under the env_bridge scenario.
+[project.entry-points."syncode.instance_kinds"]
+browsecomp_v1 = "browsecomp_plus.task"
+
+[tool.uv.sources]
+glossogen = { workspace = true }
+
+[tool.setuptools.packages.find]
+include = ["browsecomp_plus", "browsecomp_plus.*"]
+
+[tool.setuptools.package-data]
+browsecomp_plus = ["**/*.json", "**/*.md"]

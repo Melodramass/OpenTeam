@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.log
+
+# Run outputs
+/runs/
+envs/*/runs/
+tests/engine/baselines/*.actual.json
+
+# Banks built on each machine (they hold absolute paths to local toolchains and binaries)
+envs/programbench/banks/
+envs/lean/banks/
+envs/diligence/banks/
+
+# Baseline tools and upstream checkouts (see baselines/README.md)
+baselines/tools/
+baselines/upstream/

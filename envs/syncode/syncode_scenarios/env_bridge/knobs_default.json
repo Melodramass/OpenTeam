@@ -1,0 +1,9 @@
+{
+  "round_count": 1,
+  "pool_agent_count": 2,
+  "comms_enabled": true,
+  "team_protocol": "chat_and_dir",
+  "skill": "coordination",
+  "compaction": {"enabled": true, "token_threshold": 96000},
+  "postmortem_enabled": false
+}

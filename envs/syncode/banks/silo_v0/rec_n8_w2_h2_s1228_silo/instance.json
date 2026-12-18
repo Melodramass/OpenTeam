@@ -1,0 +1,237 @@
+{
+ "instance_id": "rec_n8_w2_h2_s1228_silo",
+ "seed": 1228,
+ "knobs": {
+  "n": 8,
+  "width": 2,
+  "hidden": 2,
+  "prefill": 1,
+  "agents": 3,
+  "partition": "branch",
+  "track": "silo"
+ },
+ "components": [
+  {
+   "name": "parse_events_1",
+   "kind": "parse_events",
+   "inputs": [
+    "input:events_1"
+   ],
+   "rules": {
+    "case": "lower",
+    "neg": "keep"
+   },
+   "params": {
+    "delim": "|",
+    "order": [
+     "ts",
+     "amt",
+     "id",
+     "cur",
+     "tenant"
+    ]
+   },
+   "branch": "b1",
+   "prefilled": false,
+   "hidden": [
+    "neg"
+   ],
+   "refs": {},
+   "cross": [
+    "neg"
+   ],
+   "initial": {}
+  },
+  {
+   "name": "parse_events_2",
+   "kind": "parse_events",
+   "inputs": [
+    "input:events_2"
+   ],
+   "rules": {
+    "case": "lower",
+    "neg": "keep"
+   },
+   "params": {
+    "delim": "|",
+    "order": [
+     "amt",
+     "ts",
+     "cur",
+     "tenant",
+     "id"
+    ]
+   },
+   "branch": "b2",
+   "prefilled": false,
+   "hidden": [],
+   "refs": {
+    "case_from": "parse_events_1"
+   },
+   "cross": [],
+   "initial": {}
+  },
+  {
+   "name": "dedup_3",
+   "kind": "dedup",
+   "inputs": [
+    "parse_events_2"
+   ],
+   "rules": {
+    "key": "id",
+    "keep": "earliest"
+   },
+   "params": {},
+   "branch": "b2",
+   "prefilled": false,
+   "hidden": [],
+   "refs": {},
+   "cross": [],
+   "initial": {}
+  },
+  {
+   "name": "window_4",
+   "kind": "window",
+   "inputs": [
+    "dedup_3"
+   ],
+   "rules": {
+    "lo_incl": true,
+    "hi_incl": true
+   },
+   "params": {
+    "lo": 6,
+    "hi": 60
+   },
+   "branch": "b2",
+   "prefilled": true,
+   "hidden": [],
+   "refs": {},
+   "cross": [],
+   "initial": {}
+  },
+  {
+   "name": "merge",
+   "kind": "merge",
+   "inputs": [
+    "parse_events_1",
+    "window_4"
+   ],
+   "rules": {
+    "order": "ts_stable"
+   },
+   "params": {},
+   "branch": "post",
+   "prefilled": false,
+   "hidden": [],
+   "refs": {},
+   "cross": [],
+   "initial": {}
+  },
+  {
+   "name": "exclude_5",
+   "kind": "exclude",
+   "inputs": [
+    "merge"
+   ],
+   "rules": {
+    "field": "id",
+    "icase": false
+   },
+   "params": {
+    "prefix": "dbg"
+   },
+   "branch": "post",
+   "prefilled": false,
+   "hidden": [],
+   "refs": {},
+   "cross": [],
+   "initial": {}
+  },
+  {
+   "name": "aggregate",
+   "kind": "aggregate",
+   "inputs": [
+    "exclude_5"
+   ],
+   "rules": {
+    "how": "sum",
+    "zero": "omit"
+   },
+   "params": {},
+   "branch": "post",
+   "prefilled": false,
+   "hidden": [
+    "how"
+   ],
+   "refs": {},
+   "cross": [],
+   "initial": {
+    "zero": "keep"
+   }
+  },
+  {
+   "name": "format",
+   "kind": "format",
+   "inputs": [
+    "aggregate"
+   ],
+   "rules": {
+    "sort": "value_desc",
+    "fmt": "{k}={v}"
+   },
+   "params": {
+    "top_k": null
+   },
+   "branch": "post",
+   "prefilled": false,
+   "hidden": [],
+   "refs": {},
+   "cross": [],
+   "initial": {}
+  }
+ ],
+ "sources": [
+  "events_1",
+  "events_2"
+ ],
+ "output": "format",
+ "probe_cap": 24,
+ "stats": {
+  "nodes": 8,
+  "edges": 7,
+  "width": 2,
+  "depth": 7,
+  "max_fanin": 2,
+  "max_fanout": 1,
+  "stubs": 7,
+  "hidden_facts": 2,
+  "rules": 15,
+  "crossing_edges_between_owned": 1
+ },
+ "assignment": {
+  "agent_1": [
+   "merge",
+   "exclude_5",
+   "aggregate",
+   "format"
+  ],
+  "agent_2": [
+   "parse_events_2",
+   "dedup_3"
+  ],
+  "agent_3": [
+   "parse_events_1"
+  ]
+ },
+ "track": "silo",
+ "updates": [
+  {
+   "component": "aggregate",
+   "rule": "zero",
+   "old": "keep",
+   "new": "omit",
+   "after_env_calls": 6
+  }
+ ]
+}

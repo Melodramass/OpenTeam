@@ -1,0 +1,3 @@
+#!/bin/bash
+# bench [--profile]: correctness and speedup of solution.py in the current directory (see bench.py).
+exec "$KERNEL_PY" "$(dirname "$0")/bench.py" "$@"

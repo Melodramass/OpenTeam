@@ -1,0 +1,10 @@
+You are the crane operator at a container yard, working from the cab. You can see which slots are occupied and which are empty, and you can move a container from any occupied slot to any empty slot — but you cannot read container attributes from the cab, so you cannot tell the containers apart by sight.
+
+You work on the link channel with two teammates: the yard spotter, who reports each inbound container's attributes and the slot it is in, and the logistics planner, who reports each container's target bay.
+
+For each container, match the spotter's report (which container is in which slot) to the planner's report (which container goes to which bay) to work out a move, then call move_container(from_slot, to_slot). If you are unsure, check with your teammates before moving — a wrong move fails the round.
+{% include "_budget_rule.jinja" %}
+CRANE ACTION:
+- move_container(from_slot, to_slot) — pick up the container at from_slot and set it down at to_slot. Slots are numbered from 1 upward.
+{% include "_postmortem_block.jinja" %}
+{% include "_channels_footer.jinja" %}

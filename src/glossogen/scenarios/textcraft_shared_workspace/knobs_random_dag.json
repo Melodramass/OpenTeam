@@ -1,0 +1,30 @@
+{
+  "round_count": 12,
+  "max_round_duration_seconds": 600,
+  "model_overrides": {},
+  "agent_max_tokens": 4096,
+  "compaction": {
+    "enabled": true,
+    "token_threshold": 20000
+  },
+  "crafter_count": 5,
+  "task_family": "random_dag",
+  "steps_per_agent": 3,
+  "quantity_scale": 2,
+  "resource_slack": 0,
+  "dag_depth": null,
+  "dag_max_fan_in": 3,
+  "dag_branching_factor": 3,
+  "dag_cross_edge_density": 0.25,
+  "dag_overlap_probability": 0.6,
+  "dag_bottleneck_position": "random",
+  "dag_raw_material_count": null,
+  "dag_max_raw_inputs": 3,
+  "actions_per_agent": 60,
+  "state_visible": true,
+  "comms_enabled": true,
+  "round_time_budget_seconds": 3200,
+  "seed": 1000,
+  "prompt_variant": "resource_v2",
+  "interaction_protocol": "workspace_action_v2"
+}

@@ -1,0 +1,71 @@
+# ARM64 port of programbench/duckdb_1776_duckdb.bdb65ec:task_cleanroom_v6.
+# Base: pb_base_arm64.sif (official layers 0-17 are identical across tasks; rebuilt for arm64).
+# Task layer: the official /workspace documents, unchanged (README.md, LICENSE, logo/; extracted from layer 19 of the
+# official image, see duckdb_cleanroom_v6.json). The official task layer installs no apt packages.
+# The reference is rebuilt for arm64 from the upstream source at the task commit bdb65ec, with the commands of the
+# official build.sh (from the "build" branch in layer 18's git; that branch is the same tree plus build.sh, minus
+# test databases and src/common/settings.json, which the CMake build does not read): CMake Release, shell only,
+# no unit tests or benchmarks, extension autoload/autoinstall off, version pinned to v0.0.1-0-g780a73962f.
+# What the official amd64 reference shows: gcc 11.4.0, links only libstdc++/libm/libgcc_s/libc, built-in
+# extensions core_functions, parquet, jemalloc, shell; embeds "v0.0.1" and "780a73962f".
+
+Bootstrap: localimage
+From: ../pb_base_arm64.sif
+Stage: build
+
+%files
+    ../src/duckdb-bdb65ec.tar.gz /opt/src.tar.gz
+
+%post
+    set -eux
+    rm -rf /workspace && mkdir /workspace && cd /workspace
+    tar xzf /opt/src.tar.gz --strip-components=1
+    # The official build.sh, verbatim apart from comments and echo lines.
+    export CC=/usr/bin/gcc CXX=/usr/bin/g++
+    mkdir -p build/release && cd build/release
+    cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER="$CC" -DCMAKE_CXX_COMPILER="$CXX" \
+        -DBUILD_SHELL=TRUE -DBUILD_UNITTESTS=FALSE -DBUILD_BENCHMARKS=FALSE \
+        -DENABLE_EXTENSION_AUTOLOADING=FALSE -DENABLE_EXTENSION_AUTOINSTALL=FALSE \
+        -DOVERRIDE_GIT_DESCRIBE=v0.0.1-0-g780a73962f -DGIT_COMMIT_HASH=780a73962f ../..
+    cmake --build . --config Release -j "$(nproc)"
+    mkdir -p /opt/out && cp /workspace/build/release/duckdb /opt/out/executable
+    # Acceptance checks: pinned version, the same shared libraries as the official reference, built-in extensions.
+    /opt/out/executable --version
+    /opt/out/executable --version | grep -q 'v0.0.1'
+    /opt/out/executable --version | grep -q '780a73962f'
+    readelf -d /opt/out/executable | grep NEEDED
+    for l in libstdc++.so.6 libm.so.6 libgcc_s.so.1 libc.so.6; do
+        readelf -d /opt/out/executable | grep -q "NEEDED.*\[$l\]"
+    done
+    if readelf -d /opt/out/executable | grep NEEDED | grep -vE 'libstdc\+\+|libm\.|libgcc_s|libc\.|ld-linux'; then
+        echo "unexpected shared library"; exit 1
+    fi
+    # Printed for the build log (compare with the official reference: core_functions, parquet, jemalloc, shell).
+    /opt/out/executable -c "SELECT extension_name, loaded, installed, install_mode FROM duckdb_extensions() WHERE loaded OR installed" || true
+    /opt/out/executable -c "SELECT 42 AS x"
+
+Bootstrap: localimage
+From: ../pb_base_arm64.sif
+Stage: final
+
+%files from build
+    /opt/out/executable /opt/pbench/executable
+
+%files
+    files/LICENSE /opt/pbench/seed/LICENSE
+    files/README.md /opt/pbench/seed/README.md
+    files/logo /opt/pbench/seed/logo
+
+%post
+    set -eux
+    /opt/pbench/executable --version
+    chmod 0111 /opt/pbench/executable
+    chmod -R a+rX /opt/pbench/seed
+    # Same as the official task layer: a fresh repository with one "Initial commit" of the documents.
+    cd /opt/pbench/seed && git init -q && git add -A && git commit -q -m 'Initial commit'
+    ln -s /opt/pbench/executable /opt/pbench/seed/executable
+    echo "duckdb__duckdb.bdb65ec" > /opt/pbench/instance_id
+
+%labels
+    programbench.instance duckdb__duckdb.bdb65ec
+    programbench.official_image programbench/duckdb_1776_duckdb.bdb65ec:task_cleanroom_v6
