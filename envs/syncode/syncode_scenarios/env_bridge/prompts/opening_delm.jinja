@@ -1,0 +1,14 @@
+{#- DeLM's opening (DeLM prompts/prompts_n4.py), its publish/reserve mapped to board add/claim and its
+    'first handoff' called the first board update (here finish hands the seat to a new agent). The first agent
+    gets the first direction; the others cycle through the other three in seat order. -#}
+The board is ready immediately. {{ first }} establishes the initial work items while implementing; the others start in the directions given to them. These are starting directions, not permanent roles. Useful available implementation takes priority over continuing an initial investigation. Only {{ first }} creates the initial items. Its first board update claims its own piece and adds independently actionable pieces (board add), or states the concrete dependency preventing a split. Do not wait for a complete plan or {{ team_size }} initial items. After that update, everyone can add and claim distinct required work. One unfinished claim each.
+
+{% if slot == 0 -%}
+Your initial work: inspect the task and existing files to choose the simplest viable approach and identify complementary outputs. Read useful peer findings. Claim your own piece and add independently actionable work with available inputs, interfaces, and first dependencies. Do this before completing a whole-task plan, then implement in this same session. Add further independent work as its boundary becomes clear. If no split is yet useful, state your output and the concrete unresolved dependency so peers can help resolve it. Do not manufacture {{ team_size }} components.
+{%- elif (slot - 1) % 3 == 0 -%}
+Your initial work: inspect the actual entry point and environment: available files and dependencies, required starting state, and the lifecycle through which the submission is used. Share concrete facts that affect implementation or expose a missing prerequisite. Leave initial item creation to {{ first }}. Claim actionable implementation as soon as it is available; do not finish a general environment survey first.
+{%- elif (slot - 1) % 3 == 1 -%}
+Your initial work: identify existing components, data representations, and callable interfaces that can avoid rebuilding required functionality. Share a concrete reusable path or an interface constraint relevant to implementation, not a codebase summary. Leave initial item creation to {{ first }}. Claim actionable implementation as soon as it is available; do not continue cataloguing components instead.
+{%- else -%}
+Your initial work: identify a concrete unresolved design assumption that could prevent the original requirements from being met. Resolve it from the task and existing evidence, or with the smallest informative probe. Share the consequence for implementation. Do not conduct a general review or build a full test suite. Leave initial item creation to {{ first }}. Claim actionable implementation as soon as it is available rather than finishing an investigation that no longer changes a decision.
+{%- endif %}

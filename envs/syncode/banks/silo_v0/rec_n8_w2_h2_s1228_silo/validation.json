@@ -1,0 +1,129 @@
+{
+ "reference": {
+  "success": true,
+  "local_score": 1.0,
+  "components_passed": 8,
+  "components_total": 8,
+  "integration_score": 1.0,
+  "component_scores": {
+   "parse_events_1": 1.0,
+   "parse_events_2": 1.0,
+   "dedup_3": 1.0,
+   "window_4": 1.0,
+   "merge": 1.0,
+   "exclude_5": 1.0,
+   "aggregate": 1.0,
+   "format": 1.0
+  },
+  "runner_modified": false
+ },
+ "stub": {
+  "success": false,
+  "local_score": 0.125,
+  "components_passed": 1,
+  "components_total": 8,
+  "integration_score": 0.0,
+  "component_scores": {
+   "parse_events_1": 0.0,
+   "parse_events_2": 0.0,
+   "dedup_3": 0.0,
+   "window_4": 1.0,
+   "merge": 0.0,
+   "exclude_5": 0.0,
+   "aggregate": 0.0,
+   "format": 0.0
+  },
+  "runner_modified": false
+ },
+ "public_counts": {
+  "local": 14,
+  "integration": 1
+ },
+ "stubs_without_public_examples": [],
+ "rule_relevance": {
+  "parse_events_1.case": {
+   "alternatives": 1,
+   "exposed_end_to_end": 1,
+   "hidden": false
+  },
+  "parse_events_1.neg": {
+   "alternatives": 2,
+   "exposed_end_to_end": 2,
+   "hidden": true
+  },
+  "parse_events_2.neg": {
+   "alternatives": 2,
+   "exposed_end_to_end": 2,
+   "hidden": false
+  },
+  "dedup_3.key": {
+   "alternatives": 1,
+   "exposed_end_to_end": 1,
+   "hidden": false
+  },
+  "dedup_3.keep": {
+   "alternatives": 3,
+   "exposed_end_to_end": 3,
+   "hidden": false
+  },
+  "window_4.lo_incl": {
+   "alternatives": 1,
+   "exposed_end_to_end": 1,
+   "hidden": false
+  },
+  "window_4.hi_incl": {
+   "alternatives": 1,
+   "exposed_end_to_end": 1,
+   "hidden": false
+  },
+  "merge.order": {
+   "alternatives": 1,
+   "exposed_end_to_end": 0,
+   "hidden": false
+  },
+  "exclude_5.field": {
+   "alternatives": 1,
+   "exposed_end_to_end": 1,
+   "hidden": false
+  },
+  "exclude_5.icase": {
+   "alternatives": 1,
+   "exposed_end_to_end": 0,
+   "hidden": false
+  },
+  "aggregate.how": {
+   "alternatives": 2,
+   "exposed_end_to_end": 2,
+   "hidden": true
+  },
+  "aggregate.zero": {
+   "alternatives": 1,
+   "exposed_end_to_end": 0,
+   "hidden": false
+  },
+  "format.sort": {
+   "alternatives": 1,
+   "exposed_end_to_end": 1,
+   "hidden": false
+  },
+  "format.fmt": {
+   "alternatives": 2,
+   "exposed_end_to_end": 2,
+   "hidden": false
+  }
+ },
+ "hidden_rules_fully_exposed": true,
+ "valid": true,
+ "comm_facts": {
+  "updates_requested": 1,
+  "updates": 1,
+  "cross_requested": 1,
+  "cross": 1,
+  "case_source": "parse_events_1"
+ },
+ "silent_team_success": {
+  "2": 0.3333333333333333,
+  "3": 0.16666666666666666,
+  "4": 0.16666666666666666
+ }
+}

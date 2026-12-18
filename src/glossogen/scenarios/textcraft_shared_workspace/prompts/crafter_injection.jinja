@@ -1,0 +1,11 @@
+Round {{ round_number }}. YOUR PRIVATE TASK
+Target: retain at least 1 {{ target }} in the depot at team completion.
+
+YOUR COMPLETE LOCAL RECIPES
+{% for recipe in recipes %}{{ recipe }}
+{% endfor %}
+PUBLIC INITIAL DEPOT (before any actions)
+{{ initial_depot }}.
+
+WORKSPACE ACTION ALLOWANCE
+{% if shared_actions %}{{ actions }} attempts shared by the whole team; any crafter's attempt uses one.{% else %}{{ actions }} attempts.{% endif %} No other agent's card is included here.

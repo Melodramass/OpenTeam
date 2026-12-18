@@ -1,0 +1,112 @@
+{
+  "mutations": [
+    {
+      "rule": "precedence",
+      "alternative": "options",
+      "killed": true
+    },
+    {
+      "rule": "invalid",
+      "alternative": "skip",
+      "killed": true
+    },
+    {
+      "rule": "lo_inclusive",
+      "alternative": true,
+      "killed": true
+    },
+    {
+      "rule": "hi_inclusive",
+      "alternative": true,
+      "killed": true
+    },
+    {
+      "rule": "identity",
+      "alternative": "tenant_id",
+      "killed": true
+    },
+    {
+      "rule": "keep",
+      "alternative": "first",
+      "killed": true
+    },
+    {
+      "rule": "keep",
+      "alternative": "latest",
+      "killed": true
+    },
+    {
+      "rule": "order",
+      "alternative": "dedup_first",
+      "killed": true
+    },
+    {
+      "rule": "rounding",
+      "alternative": "floor",
+      "killed": true
+    },
+    {
+      "rule": "rounding",
+      "alternative": "trunc",
+      "killed": true
+    },
+    {
+      "rule": "round_stage",
+      "alternative": "total",
+      "killed": true
+    },
+    {
+      "rule": "unknown_currency",
+      "alternative": "skip",
+      "killed": true
+    },
+    {
+      "rule": "north.case",
+      "alternative": "lower",
+      "killed": true
+    },
+    {
+      "rule": "north.negative",
+      "alternative": "keep",
+      "killed": true
+    },
+    {
+      "rule": "north.negative",
+      "alternative": "drop",
+      "killed": true
+    },
+    {
+      "rule": "south.case",
+      "alternative": "lower",
+      "killed": true
+    },
+    {
+      "rule": "south.negative",
+      "alternative": "keep",
+      "killed": true
+    },
+    {
+      "rule": "south.negative",
+      "alternative": "drop",
+      "killed": true
+    },
+    {
+      "rule": "west.case",
+      "alternative": "lower",
+      "killed": true
+    },
+    {
+      "rule": "west.negative",
+      "alternative": "keep",
+      "killed": true
+    },
+    {
+      "rule": "west.negative",
+      "alternative": "drop",
+      "killed": true
+    }
+  ],
+  "all_mutations_killed": true,
+  "public_examples": 2,
+  "hidden_cases": 83
+}

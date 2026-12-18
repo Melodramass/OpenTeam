@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "programbench-sub"
+version = "0.1.0"
+description = "ProgramBench tasks in their cleanroom images, graded by the official evaluator."
+requires-python = ">=3.12"
+dependencies = ["syncode-env"]
+
+# Instances of this version run under the env_bridge scenario: ProgramBench's protocol in its task image (cleanroom/).
+[project.entry-points."syncode.instance_kinds"]
+external_program_v2 = "programbench.cleanroom_program"
+
+[tool.uv.sources]
+syncode-env = { workspace = true }
+
+[tool.setuptools.packages.find]
+include = ["programbench", "programbench.*"]

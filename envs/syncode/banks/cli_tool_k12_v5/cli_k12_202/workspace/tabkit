@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Reference tabkit: forwards the call to the reference service."""
+import json, os, socket, sys
+argv = sys.argv[1:]
+data = "" if sys.stdin is None or sys.stdin.isatty() else sys.stdin.read()
+files = {}
+for a in argv:
+    if not a.startswith("-") and os.path.isfile(a):
+        files[a] = open(a, errors="replace").read()
+request = {"agent": os.environ.get("SYNCODE_AGENT", "agent_1"), "request": {"argv": argv, "stdin": data, "files": files}}
+with socket.socket(socket.AF_UNIX) as s:
+    s.connect(os.environ.get("SYNCODE_PROBE_SOCK") or open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".probe_socket")).read().strip())
+    s.sendall((json.dumps(request) + "\n").encode())
+    resp = json.loads(s.makefile().readline())
+if not resp.get("ok", True) and "stdout" not in resp:
+    sys.stderr.write("reference unavailable: " + str(resp.get("error")) + "\n"); sys.exit(125)
+sys.stdout.write(resp["stdout"]); sys.stderr.write(resp["stderr"]); sys.exit(resp["returncode"])

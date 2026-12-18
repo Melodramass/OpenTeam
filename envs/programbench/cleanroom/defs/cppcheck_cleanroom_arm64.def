@@ -1,0 +1,54 @@
+# ARM64 port of programbench/danmar_1776_cppcheck.0a5b103:task_cleanroom_v6.
+# Base: pb_base_arm64.sif (official layers 0-17 are identical across tasks; rebuilt for arm64).
+# Task layer: the official /workspace documents, unchanged (extracted from layers 18-19 of the official image,
+# see cppcheck_cleanroom_v6.json), and the reference cppcheck rebuilt for arm64 from the same commit.
+# What the official amd64 reference shows: cppcheck "2.19 dev" (commit 0a5b103), gcc 11.4.0, CMake build with
+# the match compiler (mc_*.cpp), NDEBUG (no __assert_fail), sources at /workspace, FILESDIR /usr/local/share/Cppcheck,
+# no PCRE rules. That is `cmake -DCMAKE_BUILD_TYPE=Release` with the defaults. The official image ships no
+# cfg/ next to it or in FILESDIR, so neither does this one.
+
+Bootstrap: localimage
+From: ../pb_base_arm64.sif
+Stage: build
+
+%files
+    ../src/cppcheck-0a5b103.tar.gz /opt/src.tar.gz
+
+%post
+    set -eux
+    # Same source path as the official build, so __FILE__ strings in messages match.
+    rm -rf /workspace && mkdir /workspace && cd /workspace
+    tar xzf /opt/src.tar.gz --strip-components=1
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build -j"$(nproc)" --target cppcheck
+    mkdir -p /opt/out && cp build/bin/cppcheck /opt/out/executable
+    # Acceptance checks: version, match compiler used, NDEBUG, FILESDIR.
+    /opt/out/executable --version | grep -qx 'Cppcheck 2.19 dev'
+    strings /opt/out/executable | grep -q '^mc_symboldatabase.cpp$'
+    if nm -D /opt/out/executable | grep -q __assert_fail; then echo 'asserts compiled in' >&2; exit 1; fi
+    strings /opt/out/executable | grep -qx '/usr/local/share/Cppcheck'
+
+Bootstrap: localimage
+From: ../pb_base_arm64.sif
+Stage: final
+
+%files from build
+    /opt/out/executable /opt/pbench/executable
+
+%files
+    files/COPYING /opt/pbench/seed/COPYING
+    files/readme.md /opt/pbench/seed/readme.md
+    files/man/manual.md /opt/pbench/seed/man/manual.md
+
+%post
+    set -eux
+    chmod 0111 /opt/pbench/executable
+    chmod -R a+rX /opt/pbench/seed
+    # Same as the official task layer: a fresh repository with one "Initial commit" of the documents.
+    cd /opt/pbench/seed && git init -q && git add -A && git commit -q -m 'Initial commit'
+    ln -s /opt/pbench/executable /opt/pbench/seed/executable
+    echo "danmar__cppcheck.0a5b103" > /opt/pbench/instance_id
+
+%labels
+    programbench.instance danmar__cppcheck.0a5b103
+    programbench.official_image programbench/danmar_1776_cppcheck.0a5b103:task_cleanroom_v6

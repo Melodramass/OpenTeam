@@ -1,0 +1,78 @@
+{
+  "instance_id": "cli_k12_202",
+  "version": "cli_tool_v1",
+  "seed": 202,
+  "variant": "k12",
+  "probe_cap": 1000000,
+  "probe_seconds": 10.0,
+  "probe_channel": "per_agent",
+  "probe_max_lines": 5,
+  "rules": {
+    "global": {
+      "error_format": "tabkit: error: {msg}",
+      "exit_code": 2,
+      "blank_lines": "skip",
+      "missing_column": "empty",
+      "strip": "keep",
+      "case_output": "first_seen",
+      "num_format": "thousands",
+      "comments": "hash",
+      "quote": "double",
+      "header": "none"
+    },
+    "commands": {
+      "count": {
+        "order": "key_asc"
+      },
+      "cut": {
+        "range": "empty",
+        "order": "listed"
+      },
+      "dedup": {
+        "keep": "first",
+        "order": "key"
+      },
+      "explode": {
+        "default_on": "|",
+        "empty": "keep"
+      },
+      "filter": {
+        "gt_nonnum": "error",
+        "eq": "numeric"
+      },
+      "fmt": {
+        "pad": "left",
+        "gap": 1,
+        "numbers": "same"
+      },
+      "head": {
+        "default": 2,
+        "negative": "all_but"
+      },
+      "join": {
+        "unmatched": "keep",
+        "unsorted": "error",
+        "layout": "key_first",
+        "case": "follow_flag"
+      },
+      "sort": {
+        "tie": "stable",
+        "nonnum": "first",
+        "rev": "keep_ties"
+      },
+      "stats": {
+        "mean": "2dp",
+        "empty": "error"
+      },
+      "sum": {
+        "nonnum": "skip",
+        "empty": "nothing"
+      },
+      "top": {
+        "default": 3,
+        "tie": "line"
+      }
+    }
+  },
+  "facts": 37
+}

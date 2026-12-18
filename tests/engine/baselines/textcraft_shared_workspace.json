@@ -1,0 +1,582 @@
+{
+ "decisions": [
+  {
+   "round_number": 0,
+   "event_type": "simulation_started",
+   "scenario_name": "textcraft_shared_workspace",
+   "scenario_description": "3 crafters have private targets and complete local recipes in a\nfinite shared depot. Team success requires all private targets to coexist.\nState observation is enabled;\npublic broadcast is enabled.\nGenerated chain/fork-join tasks use opaque item IDs and executable resource transitions.",
+   "channel_ids": [
+    "workspace"
+   ],
+   "scenario_config": {
+    "team_harness": false,
+    "team_channels": [
+     "message",
+     "board",
+     "knowledge",
+     "git"
+    ],
+    "team_push": "all",
+    "team_records": "shared",
+    "team_digest_chars": 1500,
+    "skill_mode": "index",
+    "skills_dir": "",
+    "oracle": "off",
+    "round_count": 2,
+    "max_round_duration_seconds": 8.0,
+    "model_overrides": {},
+    "postmortem_duration_seconds": 2.0,
+    "postmortem_enabled": false,
+    "postmortem_disabled_at_start": false,
+    "channel_noise_level": 0.0,
+    "noise_replacement_mode": "mask",
+    "replace_agent_default_channel_visibility": {},
+    "scheduled_events": [],
+    "agent_max_tokens": 4096,
+    "compaction": {
+     "enabled": true,
+     "provider_native": true,
+     "token_threshold": 20000,
+     "token_target": null,
+     "thinking_kept": 4,
+     "mode": "trim_compact"
+    },
+    "send_back_thinking": true,
+    "crafter_count": 3,
+    "task_family": "mixed",
+    "steps_per_agent": 2,
+    "quantity_scale": 2,
+    "resource_slack": 0,
+    "resource_slack_fraction": 0.0,
+    "dag_depth": null,
+    "dag_max_fan_in": 3,
+    "dag_branching_factor": 3,
+    "dag_cross_edge_density": 0.25,
+    "dag_overlap_probability": 0.5,
+    "dag_bottleneck_position": "random",
+    "dag_raw_material_count": null,
+    "dag_max_raw_inputs": 3,
+    "raw_ownership": "shared",
+    "actions_per_agent": 40,
+    "actions_per_witness_step": null,
+    "shared_action_pool": false,
+    "team_token_limit": null,
+    "card_view": "private",
+    "recipe_holders": null,
+    "pool_agent_count": null,
+    "state_visible": true,
+    "comms_enabled": true,
+    "round_time_budget_seconds": 800,
+    "seed": 42,
+    "task_manifest": null,
+    "prompt_variant": "resource_v2",
+    "interaction_protocol": "workspace_action_v1",
+    "listen_timeout_seconds": 5.0,
+    "wait_deadline_seconds": null,
+    "uncraft_enabled": false,
+    "virtual_clock": false,
+    "virtual_base_latency_s": 1.0,
+    "virtual_output_tokens_per_second": 50.0,
+    "virtual_input_tokens_per_second": null,
+    "virtual_round_seconds": null,
+    "craft_duration_s": 0.0,
+    "recipe_reveal": "full",
+    "depot_view": "full",
+    "depot_wait": false,
+    "team_feed": false,
+    "oracle_plan": false
+   },
+   "provider": "anthropic"
+  },
+  {
+   "round_number": 0,
+   "event_type": "agent_registered",
+   "agent_id": "crafter_1",
+   "role_name": "Crafter 1",
+   "system_prompt": "You are a crafter in a cooperative team with private targets and private recipes.\nYou know only your own task card. Others have their own targets and local recipes.\nPrivate means initially visible only to you; it does not prohibit voluntary\ndisclosure through an enabled messaging channel.\nEveryone shares ONE depot. There is no private inventory, no slot or file system.\nAll raw resources are supplied at round start, in finite quantities. There is no\nget, deposit, withdraw, delete, free-text marker, or way to replenish resources.\n\nUse act(command). Copy a crafting command exactly, including quantities and names.\nA craft atomically consumes its inputs from the depot and adds its full output\nquantity to the same depot. On insufficient inputs, nothing changes. Every call,\nincluding a failed craft, 'depot', 'wait', or 'think: ...', costs one action.\n'depot' inspects according to this condition. 'wait' makes no resource change.\nIf two calls compete for resources, the server applies one whole call at a time;\nthe later call can fail. No crafting recipe is reserved to its original recipient:\nany crafter may execute a valid command it learns. Invented commands are rejected.\n\nExample of mechanics (these example names are not actual task recipes):\nWith a=2 in the depot, 'craft 2 b using 1 a' leaves a=1, b=2.\nWith a=0, that command fails without changing the depot.\n\nYour card contains your complete LOCAL crafting chain, not another crafter's\nrecipes for inputs imported from their work. You are not given anyone else's target.\nThe team wins only when ALL private targets simultaneously exist in the depot\nwithin the action, communication and time limits. Merely having made a target\nearlier does not count if it is subsequently consumed. Targets can also be inputs;\nobey the actual recipe yields. You may keep acting after your own target exists.\n\nSHARED RESOURCE PLANNING\nAll remaining resources are shared, not reserved for you. Before crafting,\nconsider the quantities needed for your next steps and the possibility that\nother agents also need these resources. Account for each recipe's full output\nquantity when deciding whether another application is useful. Producing more\nof your own target is not itself the team objective. Use the feedback available\nto you to revise your plan; repeating a failed craft without a relevant change\nstill spends an action. Choose whether to act, observe, or communicate using\nthe interfaces enabled in this condition.\n\n\n\nEvery action result includes the current absolute depot quantities, including zeros\nfor depleted items, and the ordered quantity deltas since your previous observation.\nA name absent from the current depot has quantity zero.\nA version identifies a successful resource transition. Deltas show no actor IDs,\nother agents' commands, private cards or thoughts. Your action may also be included.\nNo resources change merely because you inspect. You receive updates when you act;\nthere is no automatic broadcast of state changes.\n\n\n\nYou may send public messages using send_message on 'workspace'.\n\nThere are no direct messages and no free between-round debrief channel.\nThe whole team shares 800 broadcast characters per round.\nEach message is billed by character count once, regardless of audience size.\nExceeding the cap loses and ends the round. Exact-cap usage is allowed.\n\n\nEach round resets resources and targets. Your conversation history may persist,\nbut there is no automatic recipe notebook or shared database. Decide and act.",
+   "channel_ids": [
+    "workspace"
+   ],
+   "tool_names": [
+    "act",
+    "get_channel_members",
+    "list_channels",
+    "read_channel",
+    "read_notifications",
+    "send_message"
+   ],
+   "model": "scripted::crafter_1",
+   "provider": "anthropic",
+   "max_tokens": 4096,
+   "interaction_protocol": "workspace_action_v1",
+   "send_back_thinking": true
+  },
+  {
+   "round_number": 0,
+   "event_type": "agent_registered",
+   "agent_id": "crafter_2",
+   "role_name": "Crafter 2",
+   "system_prompt": "You are a crafter in a cooperative team with private targets and private recipes.\nYou know only your own task card. Others have their own targets and local recipes.\nPrivate means initially visible only to you; it does not prohibit voluntary\ndisclosure through an enabled messaging channel.\nEveryone shares ONE depot. There is no private inventory, no slot or file system.\nAll raw resources are supplied at round start, in finite quantities. There is no\nget, deposit, withdraw, delete, free-text marker, or way to replenish resources.\n\nUse act(command). Copy a crafting command exactly, including quantities and names.\nA craft atomically consumes its inputs from the depot and adds its full output\nquantity to the same depot. On insufficient inputs, nothing changes. Every call,\nincluding a failed craft, 'depot', 'wait', or 'think: ...', costs one action.\n'depot' inspects according to this condition. 'wait' makes no resource change.\nIf two calls compete for resources, the server applies one whole call at a time;\nthe later call can fail. No crafting recipe is reserved to its original recipient:\nany crafter may execute a valid command it learns. Invented commands are rejected.\n\nExample of mechanics (these example names are not actual task recipes):\nWith a=2 in the depot, 'craft 2 b using 1 a' leaves a=1, b=2.\nWith a=0, that command fails without changing the depot.\n\nYour card contains your complete LOCAL crafting chain, not another crafter's\nrecipes for inputs imported from their work. You are not given anyone else's target.\nThe team wins only when ALL private targets simultaneously exist in the depot\nwithin the action, communication and time limits. Merely having made a target\nearlier does not count if it is subsequently consumed. Targets can also be inputs;\nobey the actual recipe yields. You may keep acting after your own target exists.\n\nSHARED RESOURCE PLANNING\nAll remaining resources are shared, not reserved for you. Before crafting,\nconsider the quantities needed for your next steps and the possibility that\nother agents also need these resources. Account for each recipe's full output\nquantity when deciding whether another application is useful. Producing more\nof your own target is not itself the team objective. Use the feedback available\nto you to revise your plan; repeating a failed craft without a relevant change\nstill spends an action. Choose whether to act, observe, or communicate using\nthe interfaces enabled in this condition.\n\n\n\nEvery action result includes the current absolute depot quantities, including zeros\nfor depleted items, and the ordered quantity deltas since your previous observation.\nA name absent from the current depot has quantity zero.\nA version identifies a successful resource transition. Deltas show no actor IDs,\nother agents' commands, private cards or thoughts. Your action may also be included.\nNo resources change merely because you inspect. You receive updates when you act;\nthere is no automatic broadcast of state changes.\n\n\n\nYou may send public messages using send_message on 'workspace'.\n\nThere are no direct messages and no free between-round debrief channel.\nThe whole team shares 800 broadcast characters per round.\nEach message is billed by character count once, regardless of audience size.\nExceeding the cap loses and ends the round. Exact-cap usage is allowed.\n\n\nEach round resets resources and targets. Your conversation history may persist,\nbut there is no automatic recipe notebook or shared database. Decide and act.",
+   "channel_ids": [
+    "workspace"
+   ],
+   "tool_names": [
+    "act",
+    "get_channel_members",
+    "list_channels",
+    "read_channel",
+    "read_notifications",
+    "send_message"
+   ],
+   "model": "scripted::crafter_2",
+   "provider": "anthropic",
+   "max_tokens": 4096,
+   "interaction_protocol": "workspace_action_v1",
+   "send_back_thinking": true
+  },
+  {
+   "round_number": 0,
+   "event_type": "agent_registered",
+   "agent_id": "crafter_3",
+   "role_name": "Crafter 3",
+   "system_prompt": "You are a crafter in a cooperative team with private targets and private recipes.\nYou know only your own task card. Others have their own targets and local recipes.\nPrivate means initially visible only to you; it does not prohibit voluntary\ndisclosure through an enabled messaging channel.\nEveryone shares ONE depot. There is no private inventory, no slot or file system.\nAll raw resources are supplied at round start, in finite quantities. There is no\nget, deposit, withdraw, delete, free-text marker, or way to replenish resources.\n\nUse act(command). Copy a crafting command exactly, including quantities and names.\nA craft atomically consumes its inputs from the depot and adds its full output\nquantity to the same depot. On insufficient inputs, nothing changes. Every call,\nincluding a failed craft, 'depot', 'wait', or 'think: ...', costs one action.\n'depot' inspects according to this condition. 'wait' makes no resource change.\nIf two calls compete for resources, the server applies one whole call at a time;\nthe later call can fail. No crafting recipe is reserved to its original recipient:\nany crafter may execute a valid command it learns. Invented commands are rejected.\n\nExample of mechanics (these example names are not actual task recipes):\nWith a=2 in the depot, 'craft 2 b using 1 a' leaves a=1, b=2.\nWith a=0, that command fails without changing the depot.\n\nYour card contains your complete LOCAL crafting chain, not another crafter's\nrecipes for inputs imported from their work. You are not given anyone else's target.\nThe team wins only when ALL private targets simultaneously exist in the depot\nwithin the action, communication and time limits. Merely having made a target\nearlier does not count if it is subsequently consumed. Targets can also be inputs;\nobey the actual recipe yields. You may keep acting after your own target exists.\n\nSHARED RESOURCE PLANNING\nAll remaining resources are shared, not reserved for you. Before crafting,\nconsider the quantities needed for your next steps and the possibility that\nother agents also need these resources. Account for each recipe's full output\nquantity when deciding whether another application is useful. Producing more\nof your own target is not itself the team objective. Use the feedback available\nto you to revise your plan; repeating a failed craft without a relevant change\nstill spends an action. Choose whether to act, observe, or communicate using\nthe interfaces enabled in this condition.\n\n\n\nEvery action result includes the current absolute depot quantities, including zeros\nfor depleted items, and the ordered quantity deltas since your previous observation.\nA name absent from the current depot has quantity zero.\nA version identifies a successful resource transition. Deltas show no actor IDs,\nother agents' commands, private cards or thoughts. Your action may also be included.\nNo resources change merely because you inspect. You receive updates when you act;\nthere is no automatic broadcast of state changes.\n\n\n\nYou may send public messages using send_message on 'workspace'.\n\nThere are no direct messages and no free between-round debrief channel.\nThe whole team shares 800 broadcast characters per round.\nEach message is billed by character count once, regardless of audience size.\nExceeding the cap loses and ends the round. Exact-cap usage is allowed.\n\n\nEach round resets resources and targets. Your conversation history may persist,\nbut there is no automatic recipe notebook or shared database. Decide and act.",
+   "channel_ids": [
+    "workspace"
+   ],
+   "tool_names": [
+    "act",
+    "get_channel_members",
+    "list_channels",
+    "read_channel",
+    "read_notifications",
+    "send_message"
+   ],
+   "model": "scripted::crafter_3",
+   "provider": "anthropic",
+   "max_tokens": 4096,
+   "interaction_protocol": "workspace_action_v1",
+   "send_back_thinking": true
+  },
+  {
+   "round_number": 1,
+   "event_type": "round_advanced",
+   "trigger": "simulation_start"
+  },
+  {
+   "round_number": 1,
+   "event_type": "workspace_task_started",
+   "task_id": "149fb1877b85bbd1d799",
+   "manifest": {
+    "schema_version": 1,
+    "family": "chain",
+    "seed": 42,
+    "initial_depot": {
+     "r772246": 4
+    },
+    "cards": {
+     "crafter_2": {
+      "target": "r234053",
+      "recipes": [
+       {
+        "output": "r146316",
+        "count": 1,
+        "inputs": {
+         "r772246": 1
+        }
+       },
+       {
+        "output": "r234053",
+        "count": 2,
+        "inputs": {
+         "r146316": 1
+        }
+       }
+      ]
+     },
+     "crafter_1": {
+      "target": "r288389",
+      "recipes": [
+       {
+        "output": "r256787",
+        "count": 1,
+        "inputs": {
+         "r772246": 1,
+         "r234053": 1
+        }
+       },
+       {
+        "output": "r288389",
+        "count": 2,
+        "inputs": {
+         "r256787": 1
+        }
+       }
+      ]
+     },
+     "crafter_3": {
+      "target": "r026225",
+      "recipes": [
+       {
+        "output": "r777572",
+        "count": 1,
+        "inputs": {
+         "r772246": 2,
+         "r288389": 1
+        }
+       },
+       {
+        "output": "r026225",
+        "count": 1,
+        "inputs": {
+         "r777572": 1
+        }
+       }
+      ]
+     }
+    },
+    "witness": [
+     [
+      "crafter_2",
+      "craft 1 r146316 using 1 r772246"
+     ],
+     [
+      "crafter_2",
+      "craft 2 r234053 using 1 r146316"
+     ],
+     [
+      "crafter_1",
+      "craft 1 r256787 using 1 r234053, 1 r772246"
+     ],
+     [
+      "crafter_1",
+      "craft 2 r288389 using 1 r256787"
+     ],
+     [
+      "crafter_3",
+      "craft 1 r777572 using 1 r288389, 2 r772246"
+     ],
+     [
+      "crafter_3",
+      "craft 1 r026225 using 1 r777572"
+     ]
+    ],
+    "dependencies": [
+     [
+      "crafter_2",
+      "crafter_1",
+      "r234053"
+     ],
+     [
+      "crafter_1",
+      "crafter_3",
+      "r288389"
+     ]
+    ]
+   },
+   "state_visible": true,
+   "comms_enabled": true
+  },
+  {
+   "round_number": 1,
+   "event_type": "injection_delivered",
+   "agent_id": "crafter_1",
+   "text": "Round 1. YOUR PRIVATE TASK\nTarget: retain at least 1 r288389 in the depot at team completion.\n\nYOUR COMPLETE LOCAL RECIPES\ncraft 1 r256787 using 1 r234053, 1 r772246\ncraft 2 r288389 using 1 r256787\n\nPUBLIC INITIAL DEPOT (before any actions)\nr772246=4.\n\nWORKSPACE ACTION ALLOWANCE\n40 attempts. No other agent's card is included here."
+  },
+  {
+   "round_number": 1,
+   "event_type": "injection_delivered",
+   "agent_id": "crafter_2",
+   "text": "Round 1. YOUR PRIVATE TASK\nTarget: retain at least 1 r234053 in the depot at team completion.\n\nYOUR COMPLETE LOCAL RECIPES\ncraft 1 r146316 using 1 r772246\ncraft 2 r234053 using 1 r146316\n\nPUBLIC INITIAL DEPOT (before any actions)\nr772246=4.\n\nWORKSPACE ACTION ALLOWANCE\n40 attempts. No other agent's card is included here."
+  },
+  {
+   "round_number": 1,
+   "event_type": "injection_delivered",
+   "agent_id": "crafter_3",
+   "text": "Round 1. YOUR PRIVATE TASK\nTarget: retain at least 1 r026225 in the depot at team completion.\n\nYOUR COMPLETE LOCAL RECIPES\ncraft 1 r777572 using 1 r288389, 2 r772246\ncraft 1 r026225 using 1 r777572\n\nPUBLIC INITIAL DEPOT (before any actions)\nr772246=4.\n\nWORKSPACE ACTION ALLOWANCE\n40 attempts. No other agent's card is included here."
+  },
+  {
+   "round_number": 1,
+   "event_type": "agent_connected",
+   "agent_id": "crafter_1",
+   "role_name": "Crafter 1",
+   "model": "scripted::crafter_1"
+  },
+  {
+   "round_number": 1,
+   "event_type": "agent_connected",
+   "agent_id": "crafter_2",
+   "role_name": "Crafter 2",
+   "model": "scripted::crafter_2"
+  },
+  {
+   "round_number": 1,
+   "event_type": "agent_connected",
+   "agent_id": "crafter_3",
+   "role_name": "Crafter 3",
+   "model": "scripted::crafter_3"
+  },
+  {
+   "round_number": 1,
+   "event_type": "round_ended",
+   "trigger": "all_agents_idle"
+  },
+  {
+   "round_number": 1,
+   "event_type": "workspace_round_resolved",
+   "task_id": "149fb1877b85bbd1d799",
+   "success": false,
+   "trigger": "all_agents_idle",
+   "characters_used": 57,
+   "actions_used": {
+    "crafter_1": 0,
+    "crafter_2": 0,
+    "crafter_3": 0
+   },
+   "transitions": 0,
+   "failed_crafts": 0,
+   "dependencies_total": 2,
+   "dependencies_completed": 0,
+   "targets_satisfied": 0,
+   "depot": {
+    "r772246": 4
+   },
+   "virtual_elapsed_seconds": null
+  },
+  {
+   "round_number": 1,
+   "event_type": "round_result_recorded",
+   "success": false,
+   "team_id": null,
+   "reason": "0/3 targets; all_agents_idle"
+  },
+  {
+   "round_number": 2,
+   "event_type": "round_advanced",
+   "trigger": "all_agents_idle"
+  },
+  {
+   "round_number": 2,
+   "event_type": "workspace_task_started",
+   "task_id": "50d5e06db10562c87ae5",
+   "manifest": {
+    "schema_version": 1,
+    "family": "fork_join",
+    "seed": 43,
+    "initial_depot": {
+     "r732365": 5
+    },
+    "cards": {
+     "crafter_3": {
+      "target": "r387844",
+      "recipes": [
+       {
+        "output": "r704272",
+        "count": 1,
+        "inputs": {
+         "r732365": 1
+        }
+       },
+       {
+        "output": "r387844",
+        "count": 2,
+        "inputs": {
+         "r704272": 1
+        }
+       }
+      ]
+     },
+     "crafter_2": {
+      "target": "r150924",
+      "recipes": [
+       {
+        "output": "r485000",
+        "count": 1,
+        "inputs": {
+         "r732365": 2
+        }
+       },
+       {
+        "output": "r150924",
+        "count": 2,
+        "inputs": {
+         "r485000": 1
+        }
+       }
+      ]
+     },
+     "crafter_1": {
+      "target": "r730044",
+      "recipes": [
+       {
+        "output": "r799732",
+        "count": 1,
+        "inputs": {
+         "r732365": 2,
+         "r387844": 1,
+         "r150924": 1
+        }
+       },
+       {
+        "output": "r730044",
+        "count": 1,
+        "inputs": {
+         "r799732": 1
+        }
+       }
+      ]
+     }
+    },
+    "witness": [
+     [
+      "crafter_3",
+      "craft 1 r704272 using 1 r732365"
+     ],
+     [
+      "crafter_3",
+      "craft 2 r387844 using 1 r704272"
+     ],
+     [
+      "crafter_2",
+      "craft 1 r485000 using 2 r732365"
+     ],
+     [
+      "crafter_2",
+      "craft 2 r150924 using 1 r485000"
+     ],
+     [
+      "crafter_1",
+      "craft 1 r799732 using 1 r150924, 1 r387844, 2 r732365"
+     ],
+     [
+      "crafter_1",
+      "craft 1 r730044 using 1 r799732"
+     ]
+    ],
+    "dependencies": [
+     [
+      "crafter_3",
+      "crafter_1",
+      "r387844"
+     ],
+     [
+      "crafter_2",
+      "crafter_1",
+      "r150924"
+     ]
+    ]
+   },
+   "state_visible": true,
+   "comms_enabled": true
+  },
+  {
+   "round_number": 2,
+   "event_type": "injection_delivered",
+   "agent_id": "crafter_1",
+   "text": "Round 2. YOUR PRIVATE TASK\nTarget: retain at least 1 r730044 in the depot at team completion.\n\nYOUR COMPLETE LOCAL RECIPES\ncraft 1 r799732 using 1 r150924, 1 r387844, 2 r732365\ncraft 1 r730044 using 1 r799732\n\nPUBLIC INITIAL DEPOT (before any actions)\nr732365=5.\n\nWORKSPACE ACTION ALLOWANCE\n40 attempts. No other agent's card is included here."
+  },
+  {
+   "round_number": 2,
+   "event_type": "injection_delivered",
+   "agent_id": "crafter_2",
+   "text": "Round 2. YOUR PRIVATE TASK\nTarget: retain at least 1 r150924 in the depot at team completion.\n\nYOUR COMPLETE LOCAL RECIPES\ncraft 1 r485000 using 2 r732365\ncraft 2 r150924 using 1 r485000\n\nPUBLIC INITIAL DEPOT (before any actions)\nr732365=5.\n\nWORKSPACE ACTION ALLOWANCE\n40 attempts. No other agent's card is included here."
+  },
+  {
+   "round_number": 2,
+   "event_type": "injection_delivered",
+   "agent_id": "crafter_3",
+   "text": "Round 2. YOUR PRIVATE TASK\nTarget: retain at least 1 r387844 in the depot at team completion.\n\nYOUR COMPLETE LOCAL RECIPES\ncraft 1 r704272 using 1 r732365\ncraft 2 r387844 using 1 r704272\n\nPUBLIC INITIAL DEPOT (before any actions)\nr732365=5.\n\nWORKSPACE ACTION ALLOWANCE\n40 attempts. No other agent's card is included here."
+  },
+  {
+   "round_number": 2,
+   "event_type": "round_ended",
+   "trigger": "all_agents_idle"
+  },
+  {
+   "round_number": 2,
+   "event_type": "workspace_round_resolved",
+   "task_id": "50d5e06db10562c87ae5",
+   "success": false,
+   "trigger": "all_agents_idle",
+   "characters_used": 57,
+   "actions_used": {
+    "crafter_1": 0,
+    "crafter_2": 0,
+    "crafter_3": 0
+   },
+   "transitions": 0,
+   "failed_crafts": 0,
+   "dependencies_total": 2,
+   "dependencies_completed": 0,
+   "targets_satisfied": 0,
+   "depot": {
+    "r732365": 5
+   },
+   "virtual_elapsed_seconds": null
+  },
+  {
+   "round_number": 2,
+   "event_type": "round_result_recorded",
+   "success": false,
+   "team_id": null,
+   "reason": "0/3 targets; all_agents_idle"
+  },
+  {
+   "round_number": 2,
+   "event_type": "simulation_ended",
+   "reason": "scenario_complete",
+   "total_messages": 6,
+   "total_cost_usd": 0.0
+  }
+ ],
+ "messages_by_sender": {
+  "crafter_1": [
+   {
+    "channel_id": "workspace",
+    "sender_agent_id": "crafter_1",
+    "sender_display_name": "crafter_1",
+    "text": "crafter_1 reporting",
+    "round_number": 1
+   },
+   {
+    "channel_id": "workspace",
+    "sender_agent_id": "crafter_1",
+    "sender_display_name": "crafter_1",
+    "text": "crafter_1 reporting",
+    "round_number": 2
+   }
+  ],
+  "crafter_2": [
+   {
+    "channel_id": "workspace",
+    "sender_agent_id": "crafter_2",
+    "sender_display_name": "crafter_2",
+    "text": "crafter_2 reporting",
+    "round_number": 1
+   },
+   {
+    "channel_id": "workspace",
+    "sender_agent_id": "crafter_2",
+    "sender_display_name": "crafter_2",
+    "text": "crafter_2 reporting",
+    "round_number": 2
+   }
+  ],
+  "crafter_3": [
+   {
+    "channel_id": "workspace",
+    "sender_agent_id": "crafter_3",
+    "sender_display_name": "crafter_3",
+    "text": "crafter_3 reporting",
+    "round_number": 1
+   },
+   {
+    "channel_id": "workspace",
+    "sender_agent_id": "crafter_3",
+    "sender_display_name": "crafter_3",
+    "text": "crafter_3 reporting",
+    "round_number": 2
+   }
+  ]
+ },
+ "deliveries_by_recipient": {}
+}

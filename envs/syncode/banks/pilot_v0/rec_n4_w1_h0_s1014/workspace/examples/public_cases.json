@@ -1,0 +1,287 @@
+{
+ "local": [
+  {
+   "component": "dedup_2",
+   "args": [
+    [
+     {
+      "tenant": "stark",
+      "id": "tmp68",
+      "ts": 54,
+      "amt": 26,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "stark",
+      "id": "tmp68",
+      "ts": 54,
+      "amt": 102,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "stark",
+      "id": "dbg79",
+      "ts": 20,
+      "amt": 56,
+      "cur": "EUR"
+     },
+     {
+      "tenant": "umbrella",
+      "id": "r74",
+      "ts": 19,
+      "amt": 11,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "stark",
+      "id": "x27",
+      "ts": 86,
+      "amt": 31,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "stark",
+      "id": "TST80",
+      "ts": 19,
+      "amt": 15,
+      "cur": "CAD"
+     }
+    ]
+   ],
+   "expected": [
+    {
+     "tenant": "stark",
+     "id": "tmp68",
+     "ts": 54,
+     "amt": 102,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "stark",
+     "id": "dbg79",
+     "ts": 20,
+     "amt": 56,
+     "cur": "EUR"
+    },
+    {
+     "tenant": "umbrella",
+     "id": "r74",
+     "ts": 19,
+     "amt": 11,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "stark",
+     "id": "x27",
+     "ts": 86,
+     "amt": 31,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "stark",
+     "id": "TST80",
+     "ts": 19,
+     "amt": 15,
+     "cur": "CAD"
+    }
+   ]
+  },
+  {
+   "component": "dedup_2",
+   "args": [
+    [
+     {
+      "tenant": "acme",
+      "id": "r50",
+      "ts": 71,
+      "amt": 14,
+      "cur": "GBP"
+     },
+     {
+      "tenant": "acme",
+      "id": "e4",
+      "ts": 76,
+      "amt": 28,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "acme",
+      "id": "e4",
+      "ts": 62,
+      "amt": 7,
+      "cur": "USD"
+     },
+     {
+      "tenant": "acme",
+      "id": "e4",
+      "ts": 76,
+      "amt": 103,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "stark",
+      "id": "e91",
+      "ts": 20,
+      "amt": 3,
+      "cur": "CAD"
+     }
+    ]
+   ],
+   "expected": [
+    {
+     "tenant": "acme",
+     "id": "r50",
+     "ts": 71,
+     "amt": 14,
+     "cur": "GBP"
+    },
+    {
+     "tenant": "acme",
+     "id": "e4",
+     "ts": 76,
+     "amt": 103,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "stark",
+     "id": "e91",
+     "ts": 20,
+     "amt": 3,
+     "cur": "CAD"
+    }
+   ]
+  },
+  {
+   "component": "aggregate",
+   "args": [
+    [
+     {
+      "tenant": "stark",
+      "id": "x85",
+      "ts": 19,
+      "amt": 44,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "globex",
+      "id": "TST29",
+      "ts": 80,
+      "amt": 48,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "stark",
+      "id": "tst92",
+      "ts": 71,
+      "amt": 29,
+      "cur": "USD"
+     },
+     {
+      "tenant": "globex",
+      "id": "tmp11",
+      "ts": 21,
+      "amt": 58,
+      "cur": "EUR"
+     },
+     {
+      "tenant": "stark",
+      "id": "dbg46",
+      "ts": 89,
+      "amt": 31,
+      "cur": "CAD"
+     }
+    ]
+   ],
+   "expected": {
+    "globex": 106,
+    "stark": 104
+   }
+  },
+  {
+   "component": "aggregate",
+   "args": [
+    [
+     {
+      "tenant": "stark",
+      "id": "x18",
+      "ts": 84,
+      "amt": 107,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "stark",
+      "id": "TST82",
+      "ts": 41,
+      "amt": 64,
+      "cur": "EUR"
+     }
+    ]
+   ],
+   "expected": {
+    "stark": 171
+   }
+  },
+  {
+   "component": "format",
+   "args": [
+    {
+     "acme": 100,
+     "hooli": 40,
+     "stark": 24
+    }
+   ],
+   "expected": [
+    "acme,100",
+    "hooli,40",
+    "stark,24"
+   ]
+  },
+  {
+   "component": "format",
+   "args": [
+    {
+     "initech": 126,
+     "umbrella": 4
+    }
+   ],
+   "expected": [
+    "initech,126",
+    "umbrella,4"
+   ]
+  }
+ ],
+ "integration": [
+  {
+   "inputs": {
+    "events_1": [
+     "globex, 29,CAD,dbg98,20",
+     "globex,69,USD,x30,4",
+     "initech, 21,GBP,r77, 1",
+     "globex,32,CAD, dbg98,10",
+     "umbrella,20,eur,x30,47"
+    ]
+   },
+   "expected": [
+    "umbrella,47",
+    "globex,10",
+    "initech,1"
+   ]
+  },
+  {
+   "inputs": {
+    "events_1": [
+     "Acme,22,gbp,dbg93,20",
+     "Acme, 25,gbp,dbg93,40",
+     "Umbrella,23,gbp,tmp63,48",
+     " acme,70,GBP,TST95,3",
+     " acme,21,usd,x68,60",
+     "Umbrella,24,gbp,tmp63, 83"
+    ]
+   },
+   "expected": [
+    "acme,103",
+    "umbrella,83"
+   ]
+  }
+ ]
+}

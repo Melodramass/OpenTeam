@@ -1,0 +1,15 @@
+[Your notes from before older history was dropped at simulated time {{ "%.0f" | format(simulated_time_s) }} s]
+{{ summary }}
+[End of your notes]
+{%- if briefing is not none %}
+
+[Your latest task briefing, as it was delivered]
+{{ briefing }}
+{%- endif %}
+{%- if team_table %}
+
+[The latest team table]
+{{ team_table | join("\n") }}
+{%- endif %}
+
+The messages after this one are your most recent steps.

@@ -1,0 +1,78 @@
+{
+ "reference": {
+  "success": true,
+  "local_score": 1.0,
+  "components_passed": 4,
+  "components_total": 4,
+  "integration_score": 1.0,
+  "component_scores": {
+   "parse_events_1": 1.0,
+   "dedup_2": 1.0,
+   "aggregate": 1.0,
+   "format": 1.0
+  },
+  "runner_modified": false
+ },
+ "stub": {
+  "success": false,
+  "local_score": 0.25,
+  "components_passed": 1,
+  "components_total": 4,
+  "integration_score": 0.0,
+  "component_scores": {
+   "parse_events_1": 1.0,
+   "dedup_2": 0.0,
+   "aggregate": 0.0,
+   "format": 0.0
+  },
+  "runner_modified": false
+ },
+ "public_counts": {
+  "local": 6,
+  "integration": 2
+ },
+ "rule_relevance": {
+  "parse_events_1.case": {
+   "alternatives": 1,
+   "exposed_end_to_end": 1,
+   "hidden": false
+  },
+  "parse_events_1.neg": {
+   "alternatives": 2,
+   "exposed_end_to_end": 2,
+   "hidden": false
+  },
+  "dedup_2.key": {
+   "alternatives": 1,
+   "exposed_end_to_end": 1,
+   "hidden": false
+  },
+  "dedup_2.keep": {
+   "alternatives": 3,
+   "exposed_end_to_end": 3,
+   "hidden": false
+  },
+  "aggregate.how": {
+   "alternatives": 2,
+   "exposed_end_to_end": 2,
+   "hidden": false
+  },
+  "aggregate.zero": {
+   "alternatives": 1,
+   "exposed_end_to_end": 0,
+   "hidden": false
+  },
+  "format.sort": {
+   "alternatives": 1,
+   "exposed_end_to_end": 1,
+   "hidden": false
+  },
+  "format.fmt": {
+   "alternatives": 2,
+   "exposed_end_to_end": 2,
+   "hidden": false
+  }
+ },
+ "hidden_rules_fully_exposed": true,
+ "valid": true
+}

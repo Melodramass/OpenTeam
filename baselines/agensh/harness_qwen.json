@@ -1,0 +1,10 @@
+{
+  "harness": "copilot",
+  "version": "1.0.70",
+  "model": "qwen3.8-27b",
+  "reasoning_effort": "none",
+  "prompt_tokens": 180000,
+  "output_tokens": null,
+  "tool_output_bytes": 1048576,
+  "compact_fraction": 0.8
+}

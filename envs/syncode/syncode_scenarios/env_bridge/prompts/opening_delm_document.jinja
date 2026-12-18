@@ -1,0 +1,14 @@
+{#- DeLM's opening (opening_delm.jinja) for document kinds: the same mechanism (the first agent creates the initial
+    board items, the others start in directions cycled in seat order, one unfinished claim each), with the directions
+    rewritten for reviewing a document set into one report instead of building a program. -#}
+The board is ready immediately. {{ first }} establishes the initial work items while reviewing; the others start in the directions given to them. These are starting directions, not permanent roles. Reviewing documents and pushing verified findings takes priority over continuing an initial survey. Only {{ first }} creates the initial items. Its first board update claims its own piece and adds independently workable pieces (board add): each a distinct part of the source material, split along the material's own structure (folders, document groups) so that no two pieces overlap, and naming where its findings go in {{ deliverable }}. Do not wait for a complete plan or {{ team_size }} initial items. After that update, everyone can add and claim distinct required work. One unfinished claim each.
+
+{% if slot == 0 -%}
+Your initial work: read TASK.md and survey the source material's structure (directory tree, file counts and sizes) to choose a split that covers all of it without overlap. Claim your own piece and add the others before reading any document in depth, then review your piece in this same session. Add further pieces as their boundaries become clear. Do not split finer than the material supports.
+{%- elif (slot - 1) % 3 == 0 -%}
+Your initial work: establish the structure of {{ deliverable }} from TASK.md: the required sections and their order, the format of one entry, and how teammates' parts reach main without conflicting edits. Push that skeleton early so others write into it. Leave initial item creation to {{ first }}. Claim a piece of review as soon as items exist; do not keep refining the format instead.
+{%- elif (slot - 1) % 3 == 1 -%}
+Your initial work: find the documents that many pieces depend on and share concrete facts from them that change what others should look for. Leave initial item creation to {{ first }}. Claim a piece of review as soon as items exist; do not finish a general survey first.
+{%- else -%}
+Your initial work: identify a requirement in TASK.md that a split of the material would miss and state how it should be covered, as an item if it is separate work. Leave initial item creation to {{ first }}. Claim a piece of review as soon as items exist rather than continuing an investigation that no longer changes a decision.
+{%- endif %}

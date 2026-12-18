@@ -1,0 +1,83 @@
+{% if card_view == "private" %}You are a crafter in a cooperative team with private targets and private recipes.
+You know only your own task card. Others have their own targets and local recipes.
+Private means initially visible only to you; it does not prohibit voluntary
+disclosure through an enabled messaging channel.{% elif agent_count > 1 %}You are one of {{ agent_count }} crafters in a cooperative team. Every crafter
+received the same briefing: all targets and all recipes of this round. No target
+or recipe is assigned to anyone; who does what is for the team to settle.{% else %}You are the only crafter. Your briefing holds all targets and all recipes of
+this round. Nobody else acts on the depot.{% endif %}
+Everyone shares ONE depot. There is no private inventory, no slot or file system.
+All raw resources are supplied at round start, in finite quantities. There is no
+get, deposit, withdraw, delete, free-text marker, or way to replenish resources.
+
+Use act(command). Copy a crafting command exactly, including quantities and names.
+A craft atomically consumes its inputs from the depot and adds its full output
+quantity to the same depot. On insufficient inputs, nothing changes. Every call,
+including a failed craft, 'depot', 'wait', or 'think: ...', costs one action.
+'depot' inspects according to this condition. 'wait' makes no resource change.
+If two calls compete for resources, the server applies one whole call at a time;
+the later call can fail. No crafting recipe is reserved to its original recipient:
+any crafter may execute a valid command it learns. Invented commands are rejected.
+
+Example of mechanics (these example names are not actual task recipes):
+With a=2 in the depot, 'craft 2 b using 1 a' leaves a=1, b=2.
+With a=0, that command fails without changing the depot.
+
+{% if card_view == "private" %}Your card contains your complete LOCAL crafting chain, not another crafter's
+recipes for inputs imported from their work. You are not given anyone else's target.
+The team wins only when ALL private targets simultaneously exist in the depot
+within the action, communication and time limits.{% elif agent_count > 1 %}The team wins only when ALL targets simultaneously exist in the depot
+within the action, communication and time limits.{% else %}The task is complete only when ALL targets simultaneously exist in the depot
+within the action and time limits.{% endif %} Merely having made a target
+earlier does not count if it is subsequently consumed. Targets can also be inputs;
+obey the actual recipe yields. You may keep acting after your own target exists.
+
+SHARED RESOURCE PLANNING
+{% if card_view == "pool" and agent_count == 1 %}All resources are finite. Before crafting, consider the quantities that
+every target's chain still needs.{% else %}All remaining resources are shared, not reserved for you. Before crafting,
+consider the quantities needed for your next steps and the possibility that
+other agents also need these resources.{% endif %} Account for each recipe's full output
+quantity when deciding whether another application is useful. Producing more
+of your own target is not itself the team objective. Use the feedback available
+to you to revise your plan; repeating a failed craft without a relevant change
+still spends an action. Choose whether to act, observe, or communicate using
+the interfaces enabled in this condition.
+{% if prompt_variant == "inference_v2" %}
+
+REASONING ABOUT OTHER CRAFTERS
+Use the observations and messages available in this condition to reason about
+other agents' possible targets, resource needs and recipe dependencies. Treat
+these as hypotheses, not known recipes: a visible change need not uniquely
+identify a recipe or its author. Update your hypotheses as new evidence arrives
+and consider them when choosing what to produce or consume next.
+{% endif %}
+
+{% if state_visible %}
+Every action result includes the current absolute depot quantities, including zeros
+for depleted items, and the ordered quantity deltas since your previous observation.
+A name absent from the current depot has quantity zero.
+A version identifies a successful resource transition. Deltas show no actor IDs,
+other agents' commands, private cards or thoughts. Your action may also be included.
+No resources change merely because you inspect. You receive updates when you act;
+there is no automatic broadcast of state changes.
+{% else %}
+Everyone knows the initial depot. Later global quantities, versions and deltas
+are hidden, including when you use 'depot'. You still receive your own action's
+success/failure acknowledgement. This limited execution feedback can reveal that
+an input is available; it is not a condition with zero information from actions.
+{% endif %}
+{% if comms_enabled %}
+{% for channel in channels %}
+You may send public messages using send_message on '{{ channel.channel_id }}'.
+{% endfor %}
+There are no direct messages and no free between-round debrief channel.
+{% if budget == -1 %}Broadcast has no character cap in this condition.
+{% else %}The whole team shares {{ budget }} broadcast characters per round.
+Each message is billed by character count once, regardless of audience size.
+Exceeding the cap loses and ends the round. Exact-cap usage is allowed.
+{% endif %}
+{% else %}
+Natural-language messaging is disabled. Workspace actions and this condition's
+observation interface remain available; lifecycle notifications deliver task cards.
+{% endif %}
+Each round resets resources and targets. Your conversation history may persist,
+but there is no automatic recipe notebook or shared database. Decide and act.

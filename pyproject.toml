@@ -1,0 +1,197 @@
+[build-system]
+requires = ["setuptools>=84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glossogen"
+version = "0.5.18"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=1.2.0",
+    "pydantic>=2.13.4",
+    "aiofiles>=24.0.0",
+    "orjson>=3.12.0",
+    "jinja2>=3.1.0",
+    "tenacity>=9.0.0",
+    "fastapi>=0.141.1",
+    "uvicorn[standard]>=0.52.4",
+    "mcp>=1.28.1",
+    "pydantic-ai>=2.35.3,<3.0.0",
+    "openai>=3.5.0",
+    "httpx>=0.28.1",
+    "huggingface_hub>=1.29.0",
+    "weasyprint>=69.0",
+    "markdown>=3.10.3",
+    "python-dotenv>=1.2.3",
+    "cachetools>=7.1.7",
+    "rapidfuzz>=3.10.0",
+    "psycopg[binary]>=3.3.4",
+    "psycopg-pool>=3.2.0",
+    "alembic>=1.19.1",
+    "langfuse>=4.15.0",
+    "wandb>=0.31.0",
+]
+
+[project.scripts]
+# The commands the docs spell as `glossogen ...`. Without this they only work
+# as `python -m glossogen`, which an installed dependency's users would have to
+# discover for themselves.
+glossogen = "glossogen.cli:main"
+
+[project.optional-dependencies]
+# ML backend for the `perplexity` and English n-gram surprisal metrics only.
+# Multi-gigabyte; deliberately excluded from the server image, which never
+# executes these metrics. Absent the extra, asking for one of those metrics is an
+# error rather than a skip: it raises `MetricsMlExtraMissing` and evaluation exits
+# non-zero, because a missing measurement reads as nothing to measure. See
+# evaluation/metric_core/optional_ml_backend.py.
+metrics-ml = [
+    "torch>=2.13.0",
+    "transformers>=5.16.1",
+    "minicons>=0.3.39",
+    "datasets>=5.0.1",
+]
+# Inspect-AI harness for the veyru judge-accuracy evaluation
+# (scenarios/veyru/evals/judge_accuracy_eval.py). Not needed to run
+# simulations or the server.
+evals = [
+    "inspect-ai>=0.3.260",
+]
+# `glossogen.testing`, for testing a scenario or metric that ships in its own
+# package. pytest is in that API rather than only in its tests: `run_simulation`
+# takes a `pytest.MonkeyPatch`, because controlling the clock is what makes a
+# scenario test deterministic instead of a race against it.
+#
+# The floors are the oldest versions the harness is known to work against, not
+# the ones this repository pins for its own suite. A consumer's test suite has
+# its own reasons for the version it is on, and an extra that demands the newest
+# makes them somebody else's problem: `MonkeyPatch` has been public API since
+# pytest 6.2, and `asyncio_mode` since pytest-asyncio 0.17.
+testing = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+]
+
+[dependency-groups]
+dev = [
+    "black>=26.5.1",
+    "isort==9.0.1",
+    "pyright>=1.1.411",
+    "ruff>=0.16.5",
+    "vulture>=2.14",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.3.0",
+    "types-aiofiles>=25.1.0.20260518",
+    "types-Markdown>=3.7.0.20250322",
+    "types-cachetools>=7.0.0.20260713",
+    "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.8.0",
+]
+
+[tool.uv.workspace]
+# Each environment is its own package; `uv sync --all-packages` installs them all.
+members = ["envs/*"]
+
+[tool.uv]
+required-environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# Prompt templates, knob defaults, probe question banks, and judge golden
+# labels are loaded at runtime and must ship inside the installed package.
+[tool.setuptools.package-data]
+glossogen = [
+    "**/*.jinja",
+    "**/*.json",
+    "**/*.tsv",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "envs/syncode/tests", "envs/browsecomp/tests", "envs/programbench/tests", "envs/lean/tests", "envs/kernel/tests", "envs/plancraft/tests"]
+# The runtime is async throughout, so bare `async def` tests just work.
+asyncio_mode = "auto"
+# pytest-xdist registers this itself, but only when it is loaded. Declaring it
+# here keeps a serial run (`-p no:xdist`) from warning about an unknown mark.
+markers = [
+    "xdist_group: run these tests on the same worker, so they can share a fixture",
+    "metrics_ml: needs the metrics-ml extra; skipped unless --metrics-ml is passed",
+]
+
+[tool.coverage.run]
+source = ["src/glossogen"]
+branch = true
+# The PR comment action reads paths out of the .coverage file and matches them
+# against the diff. Absolute paths carry the runner's checkout directory and
+# match nothing.
+relative_files = true
+# Alembic revisions only execute against a live database, so every one of them
+# would sit at 0% forever and say nothing about the code under test.
+omit = ["src/glossogen/db/migrations/*"]
+
+[tool.coverage.report]
+show_missing = true
+# Bodies that exist to be overridden, not executed. `...` is the whole body of
+# every abstract method on the scenario and metric contracts, so counting them
+# as uncovered would report the ABCs as untested no matter what runs.
+exclude_also = [
+    "raise NotImplementedError",
+    "@(abc\\.)?abstractmethod",
+    "\\.\\.\\.$",
+]
+
+# The syncode package keeps its own style (standard library only, 120 columns,
+# Python 3.9 compatible) and is left out of these checks.
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+extend-exclude = "^/(baselines|serving)/|^/envs/(syncode/(syncode|experiments|runs)/|syncode/tests/test_[^/]*\\.py$|programbench/|diligence/|lean/|kernel/|browsecomp/|plancraft/)"
+
+[tool.isort]
+profile = "black"
+line_length = 100
+extend_skip_glob = ["baselines/*", "serving/*", "envs/syncode/syncode/*", "envs/syncode/experiments/*", "envs/syncode/runs/*", "envs/syncode/tests/test_*.py", "envs/programbench/*", "envs/diligence/*", "envs/lean/*", "envs/kernel/*", "envs/browsecomp/*", "envs/plancraft/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["baselines", "serving", "envs/syncode/syncode", "envs/syncode/experiments", "envs/syncode/runs", "envs/syncode/tests/test_*.py", "envs/programbench", "envs/diligence", "envs/lean", "envs/kernel", "envs/browsecomp", "envs/plancraft"]
+
+[tool.ruff.lint]
+select = ["E", "F", "ARG"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+extraPaths = ["src", "."]
+# build/ and dist/ hold copies of src/ produced by `uv build`. They are
+# gitignored, but pyright would otherwise type-check the stale duplicates
+# and report errors against code that no longer exists.
+ignore = [
+    "runs",
+    "build",
+    "dist",
+    "baselines",
+    "serving",
+    "envs/syncode/syncode",
+    "envs/syncode/experiments",
+    "envs/syncode/runs",
+    "envs/syncode/tests/test_*.py",
+    "envs/programbench",
+    "envs/diligence",
+    "envs/lean",
+    "envs/kernel",
+    "envs/browsecomp",
+    "envs/plancraft",
+]
+
+[tool.vulture]
+min_confidence = 80

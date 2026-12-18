@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "diligence-env"
+version = "0.1.0"
+description = "Harvey LAB legal due-diligence tasks: review a data room, write a red-flags report, graded by its rubric."
+requires-python = ">=3.12"
+dependencies = ["syncode-env"]
+
+# Instances of version diligence_v1 run under the env_bridge scenario.
+[project.entry-points."syncode.instance_kinds"]
+diligence_v1 = "diligence.task"
+
+[tool.uv.sources]
+syncode-env = { workspace = true }
+
+[tool.setuptools.packages.find]
+include = ["diligence", "diligence.*"]

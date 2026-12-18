@@ -1,0 +1,29 @@
+{
+ "instance_id": "kbgpt2_bf16",
+ "version": "kernel_opt_v1",
+ "seed": 0,
+ "variant": "KernelBench L4 gpt2 bs1 seq1023 (bf16)",
+ "probe_cap": 0,
+ "probe_seconds": 0.0,
+ "command_timeout": 600,
+ "rules": {
+  "title": "KernelBench L4 gpt2 bs1 seq1023 (bf16)",
+  "env_dir": "/opt/kernel_env",
+  "python": "/opt/kernel_env/sol/.venv/bin/python",
+  "cuda_dir": "/usr/local/cuda",
+  "cutlass_dir": "/opt/kernel_env/cutlass",
+  "grade_gpu": "0",
+  "agent_gpus": [
+   "0"
+  ],
+  "lock_dir": "/tmp/kernel_locks",
+  "extra_read_only": [],
+  "extra_env": {
+   "HF_HOME": "/opt/kernel_env/hf_home",
+   "HF_HUB_OFFLINE": "1",
+   "TRANSFORMERS_OFFLINE": "1",
+   "PYTHONPATH": "/opt/kernel_env/hf_site2",
+   "TOKENIZERS_PARALLELISM": "false"
+  }
+ }
+}

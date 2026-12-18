@@ -1,0 +1,22 @@
+{
+  "round_count": 6,
+  "max_round_duration_seconds": 300,
+  "model_overrides": {},
+  "agent_max_tokens": 4096,
+  "compaction": {
+    "enabled": true,
+    "token_threshold": 20000
+  },
+  "crafter_count": 3,
+  "task_family": "mixed",
+  "steps_per_agent": 2,
+  "quantity_scale": 2,
+  "resource_slack": 0,
+  "actions_per_agent": 40,
+  "state_visible": false,
+  "comms_enabled": true,
+  "round_time_budget_seconds": 800,
+  "seed": 42,
+  "prompt_variant": "resource_v2",
+  "interaction_protocol": "workspace_action_v2"
+}

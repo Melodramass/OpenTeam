@@ -1,0 +1,740 @@
+"""Scans the runs directory to discover simulation runs and build summaries.
+
+Expects the standard directory layout:
+``runs/{scenario_name}/{unix_timestamp}/{scenario_name}.jsonl``
+"""
+
+import asyncio
+import logging
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, NamedTuple, cast
+
+import orjson
+from pydantic import BaseModel, model_validator
+
+from glossogen.eval_manifest import read_eval_manifest
+from glossogen.event_parsing import parse_event_bytes
+from glossogen.models.event import RunStatus, SimulationEnded, SimulationStarted
+from glossogen.replace_manifest import boundary_round_of, rounds_after_of
+from glossogen.server.runs.manifest_sources import (
+    read_cross_run_replace_agent_source,
+    read_fork_at_round_source,
+    read_fork_source,
+    read_replace_agent_source,
+)
+from glossogen.server.runs.models import (
+    AgentModelSummary,
+    CrossRunReplaceAgentSource,
+    ForkAtRoundSource,
+    ForkSource,
+    ReplaceAgentSource,
+    RunSummary,
+)
+from glossogen.stream_manifest import delete_manifest, read_manifest
+from glossogen.token_pricing import TokenPricing, find_pricing
+
+logger = logging.getLogger(__name__)
+
+
+class _AgentModelInfo(NamedTuple):
+    """Raw per-agent model data extracted from JSONL."""
+
+    agent_id: str
+    role_name: str
+    model: str
+    provider: str
+
+
+class _SinglePassResult(NamedTuple):
+    """All data extracted from a single pass over a JSONL file."""
+
+    first_event: SimulationStarted
+    last_event: SimulationEnded | None
+    unique_models: list[str]
+    agent_models: list[AgentModelSummary]
+    message_count: int
+    cost_usd: float
+    current_round: int
+    round_results_passed: int
+    round_results_total: int
+
+
+def _compute_cost(
+    pricing: TokenPricing | None,
+    input_tokens: int,
+    output_tokens: int,
+    cache_read: int,
+    cache_write: int,
+) -> float:
+    """Compute USD cost from token totals using the given pricing record."""
+    if pricing is None or input_tokens + output_tokens + cache_read + cache_write == 0:
+        return 0.0
+    non_cached_input = max(0, input_tokens - cache_read - cache_write)
+    return (
+        non_cached_input * pricing.input_per_mtok
+        + output_tokens * pricing.output_per_mtok
+        + cache_read * pricing.cache_read_per_mtok
+        + cache_write * pricing.cache_write_per_mtok
+    ) / 1_000_000
+
+
+def _scan_jsonl_sync(file_path: Path) -> _SinglePassResult:
+    """Read a JSONL file once, extracting all data needed for the run summary.
+
+    Collects the first event, the last SimulationEnded (if present in
+    the final 20 lines), per-agent model info, message count, and
+    token-based cost estimate — all in a single sequential pass.
+
+    Cost is computed per LLM event using the emitting agent's current
+    model pricing (the latest ``agent_registered`` for that agent_id seen
+    so far in the chronological scan). For replace-agent runs, this means
+    the post-resume field_observer is priced at gpt-5.4 / etc. while the
+    non-replaced engineer stays at claude-opus-4-7. Source-run LLM events
+    inherited from the cloned JSONL contribute zero cost because their
+    ``usage`` fields are empty in the on-disk events (usage was only
+    aggregated into the source's ``SimulationEnded``, which sits past the
+    rewind anchor and therefore isn't in the cloned log).
+
+    Intended to be called via ``asyncio.to_thread`` so CPU and IO run in
+    a worker thread, enabling true parallelism across concurrent requests.
+    """
+    first_bytes: bytes | None = None
+    tail: list[bytes] = []
+    agents_by_id: dict[str, _AgentModelInfo] = {}
+    pricing_by_agent: dict[str, TokenPricing | None] = {}
+    message_count = 0
+    cost_usd = 0.0
+    current_round = 0
+    round_results_passed = 0
+    round_results_total = 0
+
+    with open(file_path, mode="rb") as f:
+        for line in f:
+            stripped = line.strip()
+            if not stripped:
+                continue
+
+            if first_bytes is None:
+                first_bytes = stripped
+
+            tail.append(stripped)
+            if len(tail) > 20:
+                tail.pop(0)
+
+            raw = orjson.loads(stripped)
+            event_type = raw.get("event_type")
+
+            if event_type == "agent_registered":
+                agent_id = raw.get("agent_id", "")
+                model = raw.get("model", "")
+                if agent_id and model:
+                    agents_by_id[agent_id] = _AgentModelInfo(
+                        agent_id=agent_id,
+                        role_name=raw.get("role_name", agent_id),
+                        model=model,
+                        provider=raw.get("provider", "unknown"),
+                    )
+                    pricing_by_agent[agent_id] = find_pricing(model=model)
+            elif event_type == "message_sent":
+                message_count += 1
+            elif event_type == "llm_response_received":
+                usage = raw.get("usage")
+                if usage is not None:
+                    agent_id = raw.get("agent_id", "")
+                    pricing = pricing_by_agent.get(agent_id)
+                    cost_usd += _compute_cost(
+                        pricing=pricing,
+                        input_tokens=usage.get("input_tokens", 0),
+                        output_tokens=usage.get("output_tokens", 0),
+                        cache_read=usage.get("cache_read_input_tokens", 0),
+                        cache_write=usage.get("cache_creation_input_tokens", 0),
+                    )
+            elif event_type == "round_advanced":
+                round_number = raw.get("round_number", 0)
+                if round_number > current_round:
+                    current_round = round_number
+            elif event_type == "round_result_recorded":
+                round_results_total += 1
+                if raw.get("success") is True:
+                    round_results_passed += 1
+
+    if first_bytes is None:
+        raise ValueError(f"File is empty: {file_path}")
+
+    first_event = parse_event_bytes(raw_bytes=first_bytes)
+    if not isinstance(first_event, SimulationStarted):
+        raise ValueError(f"First event is not SimulationStarted in {file_path}")
+
+    last_ended: SimulationEnded | None = None
+    for candidate in reversed(tail):
+        event = parse_event_bytes(raw_bytes=candidate)
+        if isinstance(event, SimulationEnded):
+            last_ended = event
+            break
+
+    seen: dict[str, None] = {}
+    for info in agents_by_id.values():
+        if info.model not in seen:
+            seen[info.model] = None
+    agent_models = [
+        AgentModelSummary(
+            agent_id=info.agent_id,
+            role_name=info.role_name,
+            model=info.model,
+            provider=info.provider,
+        )
+        for info in agents_by_id.values()
+    ]
+
+    return _SinglePassResult(
+        first_event=first_event,
+        last_event=last_ended,
+        unique_models=list(seen),
+        agent_models=agent_models,
+        message_count=message_count,
+        cost_usd=cost_usd,
+        current_round=current_round,
+        round_results_passed=round_results_passed,
+        round_results_total=round_results_total,
+    )
+
+
+async def scan_jsonl(file_path: Path) -> _SinglePassResult:
+    """Run ``_scan_jsonl_sync`` in a worker thread for true IO and CPU parallelism."""
+    return await asyncio.to_thread(_scan_jsonl_sync, file_path)
+
+
+_SUMMARY_CACHE_FILENAME = "run_summary_cache.json"
+
+
+class _SummaryCache(BaseModel):
+    """Immutable fields of a completed run, persisted to avoid re-scanning JSONL.
+
+    Every field is mandatory, so a cache with an unrecognized shape fails
+    validation and the run is rescanned from its JSONL instead of silently
+    dropping provenance. Caches written before the fork-at-round rename are
+    the one recognized legacy shape: ``_translate_legacy_shape`` maps their
+    ``resume_at_round_source`` / ``round_start`` fields onto the current
+    ones, because invalidating them would rescan every previously recorded
+    run at once.
+    """
+
+    @model_validator(mode="before")
+    @classmethod
+    def _translate_legacy_shape(cls, data: Any) -> Any:
+        """Map a pre-rename cache onto the current field names.
+
+        ``resume_at_round_source`` becomes ``fork_at_round_source`` with
+        ``after_round = round_start - 1`` and ``rounds_after =
+        rounds_after_resume + 1``; the replace-agent and cross-run sources
+        gain ``after_round = round_start - 1``. Caches predating the
+        resume-at-round feature carry neither key and read as no fork.
+        """
+        if not isinstance(data, dict):
+            return data
+        translated = dict(cast(dict[str, Any], data))
+        if "fork_at_round_source" not in translated:
+            legacy_resume = translated.pop("resume_at_round_source", None)
+            if isinstance(legacy_resume, dict):
+                legacy = cast(dict[str, Any], legacy_resume)
+                translated["fork_at_round_source"] = {
+                    "source_run_id": legacy["source_run_id"],
+                    "after_round": boundary_round_of(entry_round=legacy["round_start"]),
+                    "rounds_after": rounds_after_of(stored_window=legacy["rounds_after_resume"]),
+                    "target_event_id": legacy["target_event_id"],
+                    "forked_at": legacy["resumed_at"],
+                }
+            else:
+                translated["fork_at_round_source"] = None
+        for key in ("replace_agent_source", "cross_run_replace_agent_source"):
+            source = translated.get(key)
+            if isinstance(source, dict):
+                typed = dict(cast(dict[str, Any], source))
+                if "after_round" not in typed and "round_start" in typed:
+                    typed["after_round"] = boundary_round_of(entry_round=typed.pop("round_start"))
+                    translated[key] = typed
+        return translated
+
+    scenario_name: str
+    scenario_description: str
+    scenario_config: dict[str, Any]
+    provider: str
+    total_messages: int
+    total_cost_usd: float
+    duration_seconds: float
+    status: RunStatus
+    models: list[str]
+    agent_models: list[AgentModelSummary]
+    current_round: int
+    round_results_passed: int
+    round_results_total: int
+    fork_source: ForkSource | None
+    replace_agent_source: ReplaceAgentSource | None
+    cross_run_replace_agent_source: CrossRunReplaceAgentSource | None
+    fork_at_round_source: ForkAtRoundSource | None
+
+
+def _is_legacy_cache_shape(raw: Any) -> bool:
+    """Whether a parsed cache file still carries pre-rename field names."""
+    if not isinstance(raw, dict):
+        return False
+    typed = cast(dict[str, Any], raw)
+    if "fork_at_round_source" not in typed:
+        return True
+    for key in ("replace_agent_source", "cross_run_replace_agent_source"):
+        source = typed.get(key)
+        if isinstance(source, dict) and "round_start" in cast(dict[str, Any], source):
+            return True
+    return False
+
+
+def _read_summary_cache(run_dir: Path) -> _SummaryCache | None:
+    """Read the summary cache for a run directory, returning None if absent or invalid.
+
+    A cache in the pre-rename shape is written back in the current shape after
+    a successful read, so its translation runs once per file rather than on
+    every listing.
+    """
+    cache_path = run_dir / _SUMMARY_CACHE_FILENAME
+    if not cache_path.exists():
+        return None
+    try:
+        raw = orjson.loads(cache_path.read_bytes())
+        cache = _SummaryCache.model_validate(raw)
+    except Exception:
+        logger.exception("Failed to read summary cache at %s", cache_path)
+        return None
+    if _is_legacy_cache_shape(raw=raw):
+        _write_summary_cache(run_dir=run_dir, cache=cache)
+    return cache
+
+
+def _write_summary_cache(run_dir: Path, cache: _SummaryCache) -> None:
+    """Write the summary cache for a completed run. Logs and swallows exceptions."""
+    cache_path = run_dir / _SUMMARY_CACHE_FILENAME
+    try:
+        cache_path.write_bytes(orjson.dumps(cache.model_dump(mode="json")))
+    except Exception:
+        logger.exception("Failed to write summary cache at %s", cache_path)
+
+
+class ResolvedRun(NamedTuple):
+    """Lightweight run location returned by ``resolve_run_or_404``.
+
+    ``db_labels`` is the run row's labels mirror when the lookup went through
+    the database, ``None`` on the filesystem path. Callers that read the run's
+    ``labels.json`` anyway compare the two and repair the mirror on drift.
+    """
+
+    run_dir: Path
+    scenario_name: str
+    db_labels: list[str] | None
+
+
+def compose_run_id(scenario_name: str, run_dir_name: str) -> str:
+    """Build the canonical run identifier from its two path components."""
+    return f"{scenario_name}/{run_dir_name}"
+
+
+def _timestamp_from_dir(dir_name: str) -> datetime:
+    """Derive a UTC timestamp from a directory name that is a unix epoch.
+
+    Directory names may have a deduplication suffix (e.g. ``1776443092_2``)
+    when multiple runs start in the same second. Only the part before the
+    first underscore is the actual epoch.
+    """
+    epoch_str = dir_name.split("_")[0]
+    return datetime.fromtimestamp(int(epoch_str), tz=UTC)
+
+
+def read_run_labels(run_dir: Path) -> list[str]:
+    """Read labels from labels.json if it exists, returning empty list otherwise."""
+    labels_path = run_dir / "labels.json"
+    if not labels_path.exists():
+        return []
+    try:
+        result: list[str] = orjson.loads(labels_path.read_bytes())
+        return result
+    except Exception:
+        logger.exception("Failed to read labels from %s", labels_path)
+        return []
+
+
+def _has_note(run_dir: Path) -> bool:
+    """Check whether a note.md file exists in the run directory."""
+    return (run_dir / "note.md").exists()
+
+
+def _resolve_scenario_config(
+    run_dir: Path,
+    base_config: dict[str, Any],
+) -> dict[str, Any]:
+    """Overlay ``replace_config.json`` onto ``base_config`` for replace-agent runs.
+
+    Resumed runs do not re-log ``SimulationStarted``, so the JSONL's first event
+    carries the source run's scenario config — including its original
+    ``round_count``. The replace-agent flow writes the merged config (with
+    ``round_count = after_round + rounds_after``) to ``replace_config.json``
+    in the new run directory; this helper reads that file when present so
+    summaries and downstream consumers see the post-swap round budget.
+    """
+    replace_config_path = run_dir / "replace_config.json"
+    if not replace_config_path.exists():
+        return base_config
+    overlay = orjson.loads(replace_config_path.read_bytes())
+    return {**base_config, **overlay}
+
+
+def _live_fields(
+    scenario_name: str,
+    timestamp_dir: Path,
+) -> tuple[list[str], bool, bool, bool]:
+    """Read the four fields that can change after a run completes.
+
+    Returns (labels, has_note, has_evaluation, evaluation_in_progress).
+
+    Labels here must stay a disk read even where the database mirrors them:
+    ``sync-metadata-to-prod`` computes label drift from the paginated ``/runs``
+    response, so a page row has to report what ``labels.json`` actually holds.
+    """
+    report_path = timestamp_dir / f"{scenario_name}_report.json"
+    labels = read_run_labels(run_dir=timestamp_dir)
+    has_note = _has_note(run_dir=timestamp_dir)
+    has_evaluation = report_path.exists()
+    eval_in_progress = read_eval_manifest(run_dir=timestamp_dir) is not None
+    return labels, has_note, has_evaluation, eval_in_progress
+
+
+def read_scenario_config(scenario_name: str, timestamp_dir: Path) -> dict[str, Any] | None:
+    """The knobs a run recorded, without building its whole summary.
+
+    Filtering by knob needs the config and nothing else. Going through
+    :func:`build_summary` for it would also stat the labels, the note, the
+    report and the evaluation manifest, four filesystem calls per candidate for
+    fields the filter never reads, over every run in the cohort rather than over
+    the page. Returns None for a directory holding no run.
+
+    A completed run answers from its summary cache, one small read. A run still
+    going has no cache and is scanned, which is what enrichment would cost
+    anyway.
+
+    A directory whose log cannot be read answers None, the way
+    :func:`_build_summary_sync` does, so a filter drops it rather than failing
+    the listing. That is reachable without anything being wrong: ``claim_run_dir``
+    creates the directory and the log before the first event is written, so a
+    simulation launched while a filter is applied is briefly in this state. A
+    run killed mid-write stays in it. The scan raises three different types
+    across an empty file, an unparseable line and a line that is not an event,
+    which is why this catches broadly.
+    """
+    jsonl_path = timestamp_dir / f"{scenario_name}.jsonl"
+    if not jsonl_path.exists():
+        return None
+
+    cache = _read_summary_cache(run_dir=timestamp_dir)
+    if cache is not None:
+        return _resolve_scenario_config(run_dir=timestamp_dir, base_config=cache.scenario_config)
+
+    try:
+        scanned = _scan_jsonl_sync(file_path=jsonl_path)
+    except Exception:
+        logger.exception("Failed to read the scenario config at %s", timestamp_dir)
+        return None
+    return _resolve_scenario_config(
+        run_dir=timestamp_dir,
+        base_config=scanned.first_event.scenario_config,
+    )
+
+
+def _build_summary_sync(
+    scenario_name: str,
+    timestamp_dir: Path,
+    evaluation_content_hash: str | None,
+) -> RunSummary | None:
+    """Synchronous core of :func:`build_summary`.
+
+    Every branch here is filesystem-bound (summary-cache read, live-field
+    stats, manifest reads, JSONL scan), so the whole thing runs in one worker
+    thread via :func:`build_summary`. That lets a page of runs enrich with true
+    IO parallelism instead of serializing sync reads on the event loop.
+    """
+    jsonl_path = timestamp_dir / f"{scenario_name}.jsonl"
+    if not jsonl_path.exists():
+        return None
+
+    run_id = compose_run_id(scenario_name=scenario_name, run_dir_name=timestamp_dir.name)
+    run_timestamp = _timestamp_from_dir(dir_name=timestamp_dir.name)
+
+    cache = _read_summary_cache(run_dir=timestamp_dir)
+    if cache is not None:
+        labels, has_note, has_evaluation, eval_in_progress = _live_fields(
+            scenario_name=scenario_name,
+            timestamp_dir=timestamp_dir,
+        )
+        return RunSummary(
+            run_id=run_id,
+            scenario_name=cache.scenario_name,
+            scenario_description=cache.scenario_description,
+            scenario_config=_resolve_scenario_config(
+                run_dir=timestamp_dir,
+                base_config=cache.scenario_config,
+            ),
+            timestamp=run_timestamp,
+            total_messages=cache.total_messages,
+            total_cost_usd=cache.total_cost_usd,
+            duration_seconds=cache.duration_seconds,
+            status=cache.status,
+            has_evaluation=has_evaluation,
+            evaluation_in_progress=eval_in_progress,
+            run_dir=str(timestamp_dir),
+            fork_source=cache.fork_source,
+            replace_agent_source=cache.replace_agent_source,
+            cross_run_replace_agent_source=cache.cross_run_replace_agent_source,
+            fork_at_round_source=cache.fork_at_round_source,
+            models=cache.models,
+            provider=cache.provider,
+            agent_models=cache.agent_models,
+            labels=labels,
+            has_note=has_note,
+            current_round=cache.current_round,
+            round_results_passed=cache.round_results_passed,
+            round_results_total=cache.round_results_total,
+            evaluation_content_hash=evaluation_content_hash,
+        )
+
+    fork_source = read_fork_source(run_dir=timestamp_dir)
+    replace_agent_source = read_replace_agent_source(run_dir=timestamp_dir)
+    cross_run_replace_agent_source = read_cross_run_replace_agent_source(
+        run_dir=timestamp_dir,
+    )
+    fork_at_round_source = read_fork_at_round_source(run_dir=timestamp_dir)
+
+    try:
+        scan = _scan_jsonl_sync(file_path=jsonl_path)
+    except Exception:
+        logger.exception("Failed to parse run at %s", timestamp_dir)
+        return None
+
+    first_event = scan.first_event
+    resolved_scenario_config = _resolve_scenario_config(
+        run_dir=timestamp_dir,
+        base_config=first_event.scenario_config,
+    )
+    labels, has_note, has_evaluation, eval_in_progress = _live_fields(
+        scenario_name=scenario_name,
+        timestamp_dir=timestamp_dir,
+    )
+
+    if scan.last_event is not None:
+        derived = (
+            fork_source is not None
+            or replace_agent_source is not None
+            or cross_run_replace_agent_source is not None
+            or fork_at_round_source is not None
+        )
+        start_time = run_timestamp if derived else first_event.timestamp
+        duration_seconds = (scan.last_event.timestamp - start_time).total_seconds()
+        _write_summary_cache(
+            run_dir=timestamp_dir,
+            cache=_SummaryCache(
+                scenario_name=first_event.scenario_name,
+                scenario_description=first_event.scenario_description,
+                scenario_config=resolved_scenario_config,
+                provider=first_event.provider,
+                total_messages=scan.last_event.total_messages,
+                total_cost_usd=scan.last_event.total_cost_usd,
+                duration_seconds=duration_seconds,
+                status=scan.last_event.reason,
+                models=scan.unique_models,
+                agent_models=scan.agent_models,
+                current_round=scan.current_round,
+                round_results_passed=scan.round_results_passed,
+                round_results_total=scan.round_results_total,
+                fork_source=fork_source,
+                replace_agent_source=replace_agent_source,
+                cross_run_replace_agent_source=cross_run_replace_agent_source,
+                fork_at_round_source=fork_at_round_source,
+            ),
+        )
+        return RunSummary(
+            run_id=run_id,
+            scenario_name=first_event.scenario_name,
+            scenario_description=first_event.scenario_description,
+            scenario_config=resolved_scenario_config,
+            timestamp=run_timestamp,
+            total_messages=scan.last_event.total_messages,
+            total_cost_usd=scan.last_event.total_cost_usd,
+            duration_seconds=duration_seconds,
+            status=scan.last_event.reason,
+            has_evaluation=has_evaluation,
+            evaluation_in_progress=eval_in_progress,
+            run_dir=str(timestamp_dir),
+            fork_source=fork_source,
+            replace_agent_source=replace_agent_source,
+            cross_run_replace_agent_source=cross_run_replace_agent_source,
+            fork_at_round_source=fork_at_round_source,
+            models=scan.unique_models,
+            provider=first_event.provider,
+            agent_models=scan.agent_models,
+            labels=labels,
+            has_note=has_note,
+            current_round=scan.current_round,
+            round_results_passed=scan.round_results_passed,
+            round_results_total=scan.round_results_total,
+            evaluation_content_hash=evaluation_content_hash,
+        )
+
+    manifest = read_manifest(run_dir=timestamp_dir)
+    if manifest is not None:
+        status = RunStatus.IN_PROGRESS
+    else:
+        delete_manifest(run_dir=timestamp_dir)
+        fork_path = timestamp_dir / "fork_manifest.json"
+        replace_path = timestamp_dir / "replace_manifest.json"
+        cross_run_path = timestamp_dir / "cross_run_replace_manifest.json"
+        if fork_path.exists() or replace_path.exists() or cross_run_path.exists():
+            status = RunStatus.STARTING
+        else:
+            status = RunStatus.ERROR
+    return RunSummary(
+        run_id=run_id,
+        scenario_name=first_event.scenario_name,
+        scenario_description=first_event.scenario_description,
+        scenario_config=resolved_scenario_config,
+        timestamp=run_timestamp,
+        total_messages=scan.message_count,
+        total_cost_usd=scan.cost_usd,
+        duration_seconds=0.0,
+        status=status,
+        has_evaluation=False,
+        evaluation_in_progress=eval_in_progress,
+        run_dir=str(timestamp_dir),
+        fork_source=fork_source,
+        replace_agent_source=replace_agent_source,
+        cross_run_replace_agent_source=cross_run_replace_agent_source,
+        fork_at_round_source=fork_at_round_source,
+        models=scan.unique_models,
+        provider=first_event.provider,
+        agent_models=scan.agent_models,
+        labels=labels,
+        has_note=has_note,
+        current_round=scan.current_round,
+        round_results_passed=scan.round_results_passed,
+        round_results_total=scan.round_results_total,
+        evaluation_content_hash=evaluation_content_hash,
+    )
+
+
+async def build_summary(
+    scenario_name: str,
+    timestamp_dir: Path,
+    evaluation_content_hash: str | None,
+) -> RunSummary | None:
+    """Build a RunSummary for a single run directory.
+
+    Returns None if the directory does not contain a valid run. For completed
+    runs, reads from ``run_summary_cache.json`` when present, skipping the
+    JSONL scan entirely. ``evaluation_content_hash`` is set by the caller from
+    the run's DB row (``None`` in no-DB local mode).
+
+    Runs all filesystem work in a worker thread so concurrent ``build_summary``
+    calls (one page of runs) enrich in parallel instead of serializing their
+    sync reads on the event loop.
+    """
+    return await asyncio.to_thread(
+        _build_summary_sync,
+        scenario_name,
+        timestamp_dir,
+        evaluation_content_hash,
+    )
+
+
+class RunDescriptor(NamedTuple):
+    """Lightweight run identity used to order and filter runs before enrichment.
+
+    Carries only what is needed to apply cheap filters (scenario, labels) and
+    sort newest-first, so a listing can defer the expensive ``build_summary``
+    call to the page actually returned. ``evaluation_content_hash`` is
+    pre-fetched from the ``runs`` row (``None`` in no-DB local mode) so
+    ``build_summary`` can populate the sync-drift signal without a second
+    DB round-trip per enrichment. ``labels`` is the row's labels mirror,
+    ``None`` when the row has not been mirrored yet or the listing came from
+    the filesystem; the label filter falls back to ``labels.json`` then.
+    """
+
+    scenario_name: str
+    run_dir_name: str
+    timestamp: datetime
+    evaluation_content_hash: str | None
+    labels: list[str] | None
+
+
+def discover_run_descriptors(runs_dir: Path) -> list[RunDescriptor]:
+    """Enumerate run directories without building summaries, newest-first.
+
+    A directory is a run when it contains ``{scenario_name}.jsonl``; this is
+    the same validity gate ``build_summary`` applies, so the descriptor list
+    and the enriched list agree on which runs exist. Reads no file contents —
+    only directory listings and the timestamp encoded in each run dir name.
+    """
+    if not runs_dir.is_dir():
+        logger.warning("Runs directory does not exist: %s", runs_dir)
+        return []
+
+    descriptors: list[RunDescriptor] = []
+    for scenario_dir in runs_dir.iterdir():
+        if not scenario_dir.is_dir():
+            continue
+        scenario_name = scenario_dir.name
+        for timestamp_dir in scenario_dir.iterdir():
+            if not timestamp_dir.is_dir():
+                continue
+            if not (timestamp_dir / f"{scenario_name}.jsonl").exists():
+                continue
+            descriptors.append(
+                RunDescriptor(
+                    scenario_name=scenario_name,
+                    run_dir_name=timestamp_dir.name,
+                    timestamp=_timestamp_from_dir(dir_name=timestamp_dir.name),
+                    evaluation_content_hash=None,
+                    labels=None,
+                )
+            )
+
+    descriptors.sort(key=lambda d: (d.timestamp, d.run_dir_name), reverse=True)
+    return descriptors
+
+
+async def discover_runs(runs_dir: Path) -> list[RunSummary]:
+    """Scan the runs directory and return a summary for each discovered run.
+
+    Processes all run directories concurrently and reads each JSONL file
+    only once to extract all needed metadata.
+    """
+    if not runs_dir.is_dir():
+        logger.warning("Runs directory does not exist: %s", runs_dir)
+        return []
+
+    tasks: list[asyncio.Task[RunSummary | None]] = []
+    for scenario_dir in sorted(runs_dir.iterdir()):
+        if not scenario_dir.is_dir():
+            continue
+        scenario_name = scenario_dir.name
+        for timestamp_dir in sorted(scenario_dir.iterdir()):
+            if not timestamp_dir.is_dir():
+                continue
+            tasks.append(
+                asyncio.create_task(
+                    build_summary(
+                        scenario_name=scenario_name,
+                        timestamp_dir=timestamp_dir,
+                        evaluation_content_hash=None,
+                    )
+                )
+            )
+
+    results = await asyncio.gather(*tasks)
+    summaries = [s for s in results if s is not None]
+    summaries.sort(key=lambda s: s.timestamp, reverse=True)
+    return summaries

@@ -1,0 +1,745 @@
+{
+ "local": [
+  {
+   "component": "parse_events_1",
+   "args": [
+    [
+     " 27| 14|tst2|eur|101",
+     "6|59|r51|usd|606",
+     "61|12|x19|CAD|101",
+     "60|28|e41|usd|505",
+     " 61|75|e41|usd|505"
+    ]
+   ],
+   "expected": [
+    {
+     "tenant": "101",
+     "id": "tst2",
+     "ts": 27,
+     "amt": 14,
+     "cur": "EUR"
+    },
+    {
+     "tenant": "606",
+     "id": "r51",
+     "ts": 6,
+     "amt": 59,
+     "cur": "USD"
+    },
+    {
+     "tenant": "101",
+     "id": "x19",
+     "ts": 61,
+     "amt": 12,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "505",
+     "id": "e41",
+     "ts": 60,
+     "amt": 28,
+     "cur": "USD"
+    },
+    {
+     "tenant": "505",
+     "id": "e41",
+     "ts": 61,
+     "amt": 75,
+     "cur": "USD"
+    }
+   ]
+  },
+  {
+   "component": "parse_events_1",
+   "args": [
+    [
+     "61| 57|tst34|usd|505",
+     "29| 54|TST95|CAD|707",
+     "10|9|x79|cad|707",
+     "60|27| tst34|usd|707",
+     "60|106|tst34|usd|505",
+     "63|111|tst34|usd|707"
+    ]
+   ],
+   "expected": [
+    {
+     "tenant": "505",
+     "id": "tst34",
+     "ts": 61,
+     "amt": 57,
+     "cur": "USD"
+    },
+    {
+     "tenant": "707",
+     "id": "TST95",
+     "ts": 29,
+     "amt": 54,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "707",
+     "id": "x79",
+     "ts": 10,
+     "amt": 9,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "707",
+     "id": "tst34",
+     "ts": 60,
+     "amt": 27,
+     "cur": "USD"
+    },
+    {
+     "tenant": "505",
+     "id": "tst34",
+     "ts": 60,
+     "amt": 106,
+     "cur": "USD"
+    },
+    {
+     "tenant": "707",
+     "id": "tst34",
+     "ts": 63,
+     "amt": 111,
+     "cur": "USD"
+    }
+   ]
+  },
+  {
+   "component": "parse_events_2",
+   "args": [
+    [
+     " 57|61|EUR|707| dbg52",
+     "61|62|EUR| 202| dbg52",
+     " 48|62|gbp|707|e21",
+     "44|10| CAD|202|e80",
+     "38|7|EUR|707|e21"
+    ]
+   ],
+   "expected": [
+    {
+     "tenant": "707",
+     "id": "dbg52",
+     "ts": 61,
+     "amt": 57,
+     "cur": "EUR"
+    },
+    {
+     "tenant": "202",
+     "id": "dbg52",
+     "ts": 62,
+     "amt": 61,
+     "cur": "EUR"
+    },
+    {
+     "tenant": "707",
+     "id": "e21",
+     "ts": 62,
+     "amt": 48,
+     "cur": "GBP"
+    },
+    {
+     "tenant": "202",
+     "id": "e80",
+     "ts": 10,
+     "amt": 44,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "707",
+     "id": "e21",
+     "ts": 7,
+     "amt": 38,
+     "cur": "EUR"
+    }
+   ]
+  },
+  {
+   "component": "parse_events_2",
+   "args": [
+    [
+     "41| 67|USD|707|e78",
+     "37|7|GBP|101|dbg74",
+     "58|4|CAD|202|dbg74",
+     "43|60|eur|101|r20",
+     "27|60|cad|707|e15",
+     "40|68|USD|707|e78"
+    ]
+   ],
+   "expected": [
+    {
+     "tenant": "707",
+     "id": "e78",
+     "ts": 67,
+     "amt": 41,
+     "cur": "USD"
+    },
+    {
+     "tenant": "101",
+     "id": "dbg74",
+     "ts": 7,
+     "amt": 37,
+     "cur": "GBP"
+    },
+    {
+     "tenant": "202",
+     "id": "dbg74",
+     "ts": 4,
+     "amt": 58,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "101",
+     "id": "r20",
+     "ts": 60,
+     "amt": 43,
+     "cur": "EUR"
+    },
+    {
+     "tenant": "707",
+     "id": "e15",
+     "ts": 60,
+     "amt": 27,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "707",
+     "id": "e78",
+     "ts": 68,
+     "amt": 40,
+     "cur": "USD"
+    }
+   ]
+  },
+  {
+   "component": "dedup_3",
+   "args": [
+    [
+     {
+      "tenant": "707",
+      "id": "dbg82",
+      "ts": 97,
+      "amt": 16,
+      "cur": "GBP"
+     },
+     {
+      "tenant": "101",
+      "id": "tst8",
+      "ts": 3,
+      "amt": 22,
+      "cur": "USD"
+     },
+     {
+      "tenant": "505",
+      "id": "e97",
+      "ts": 95,
+      "amt": 56,
+      "cur": "USD"
+     },
+     {
+      "tenant": "505",
+      "id": "x86",
+      "ts": 5,
+      "amt": 33,
+      "cur": "CAD"
+     }
+    ]
+   ],
+   "expected": [
+    {
+     "tenant": "707",
+     "id": "dbg82",
+     "ts": 97,
+     "amt": 16,
+     "cur": "GBP"
+    },
+    {
+     "tenant": "101",
+     "id": "tst8",
+     "ts": 3,
+     "amt": 22,
+     "cur": "USD"
+    },
+    {
+     "tenant": "505",
+     "id": "e97",
+     "ts": 95,
+     "amt": 56,
+     "cur": "USD"
+    },
+    {
+     "tenant": "505",
+     "id": "x86",
+     "ts": 5,
+     "amt": 33,
+     "cur": "CAD"
+    }
+   ]
+  },
+  {
+   "component": "dedup_3",
+   "args": [
+    [
+     {
+      "tenant": "707",
+      "id": "e77",
+      "ts": 60,
+      "amt": 54,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "404",
+      "id": "tmp29",
+      "ts": 60,
+      "amt": 1,
+      "cur": "USD"
+     },
+     {
+      "tenant": "404",
+      "id": "TST92",
+      "ts": 94,
+      "amt": 3,
+      "cur": "EUR"
+     },
+     {
+      "tenant": "707",
+      "id": "e77",
+      "ts": 72,
+      "amt": 44,
+      "cur": "EUR"
+     },
+     {
+      "tenant": "404",
+      "id": "tmp29",
+      "ts": 60,
+      "amt": 82,
+      "cur": "USD"
+     }
+    ]
+   ],
+   "expected": [
+    {
+     "tenant": "707",
+     "id": "e77",
+     "ts": 60,
+     "amt": 54,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "404",
+     "id": "tmp29",
+     "ts": 60,
+     "amt": 1,
+     "cur": "USD"
+    },
+    {
+     "tenant": "404",
+     "id": "TST92",
+     "ts": 94,
+     "amt": 3,
+     "cur": "EUR"
+    }
+   ]
+  },
+  {
+   "component": "merge",
+   "args": [
+    [
+     {
+      "tenant": "505",
+      "id": "tst24",
+      "ts": 60,
+      "amt": 23,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "101",
+      "id": "r20",
+      "ts": 39,
+      "amt": 40,
+      "cur": "GBP"
+     },
+     {
+      "tenant": "505",
+      "id": "tst24",
+      "ts": 63,
+      "amt": 26,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "101",
+      "id": "tst24",
+      "ts": 63,
+      "amt": 63,
+      "cur": "CAD"
+     }
+    ],
+    [
+     {
+      "tenant": "303",
+      "id": "tst24",
+      "ts": 53,
+      "amt": 16,
+      "cur": "GBP"
+     },
+     {
+      "tenant": "505",
+      "id": "r20",
+      "ts": 25,
+      "amt": 44,
+      "cur": "GBP"
+     }
+    ]
+   ],
+   "expected": [
+    {
+     "tenant": "505",
+     "id": "r20",
+     "ts": 25,
+     "amt": 44,
+     "cur": "GBP"
+    },
+    {
+     "tenant": "101",
+     "id": "r20",
+     "ts": 39,
+     "amt": 40,
+     "cur": "GBP"
+    },
+    {
+     "tenant": "303",
+     "id": "tst24",
+     "ts": 53,
+     "amt": 16,
+     "cur": "GBP"
+    },
+    {
+     "tenant": "505",
+     "id": "tst24",
+     "ts": 60,
+     "amt": 23,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "505",
+     "id": "tst24",
+     "ts": 63,
+     "amt": 26,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "101",
+     "id": "tst24",
+     "ts": 63,
+     "amt": 63,
+     "cur": "CAD"
+    }
+   ]
+  },
+  {
+   "component": "merge",
+   "args": [
+    [
+     {
+      "tenant": "303",
+      "id": "tmp12",
+      "ts": 6,
+      "amt": 4,
+      "cur": "GBP"
+     },
+     {
+      "tenant": "303",
+      "id": "tmp12",
+      "ts": 7,
+      "amt": 88,
+      "cur": "GBP"
+     },
+     {
+      "tenant": "101",
+      "id": "r65",
+      "ts": 5,
+      "amt": 11,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "606",
+      "id": "TST37",
+      "ts": 7,
+      "amt": 20,
+      "cur": "USD"
+     },
+     {
+      "tenant": "101",
+      "id": "r65",
+      "ts": 6,
+      "amt": 45,
+      "cur": "GBP"
+     },
+     {
+      "tenant": "101",
+      "id": "tmp12",
+      "ts": 1,
+      "amt": 59,
+      "cur": "GBP"
+     }
+    ],
+    [
+     {
+      "tenant": "606",
+      "id": "e66",
+      "ts": 60,
+      "amt": 52,
+      "cur": "CAD"
+     }
+    ]
+   ],
+   "expected": [
+    {
+     "tenant": "101",
+     "id": "tmp12",
+     "ts": 1,
+     "amt": 59,
+     "cur": "GBP"
+    },
+    {
+     "tenant": "101",
+     "id": "r65",
+     "ts": 5,
+     "amt": 11,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "303",
+     "id": "tmp12",
+     "ts": 6,
+     "amt": 4,
+     "cur": "GBP"
+    },
+    {
+     "tenant": "101",
+     "id": "r65",
+     "ts": 6,
+     "amt": 45,
+     "cur": "GBP"
+    },
+    {
+     "tenant": "303",
+     "id": "tmp12",
+     "ts": 7,
+     "amt": 88,
+     "cur": "GBP"
+    },
+    {
+     "tenant": "606",
+     "id": "TST37",
+     "ts": 7,
+     "amt": 20,
+     "cur": "USD"
+    },
+    {
+     "tenant": "606",
+     "id": "e66",
+     "ts": 60,
+     "amt": 52,
+     "cur": "CAD"
+    }
+   ]
+  },
+  {
+   "component": "exclude_5",
+   "args": [
+    [
+     {
+      "tenant": "404",
+      "id": "dbg54",
+      "ts": 6,
+      "amt": 54,
+      "cur": "EUR"
+     },
+     {
+      "tenant": "707",
+      "id": "e72",
+      "ts": 25,
+      "amt": 33,
+      "cur": "EUR"
+     },
+     {
+      "tenant": "707",
+      "id": "tmp73",
+      "ts": 59,
+      "amt": 45,
+      "cur": "EUR"
+     },
+     {
+      "tenant": "404",
+      "id": "tmp73",
+      "ts": 74,
+      "amt": 38,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "404",
+      "id": "tmp73",
+      "ts": 75,
+      "amt": 80,
+      "cur": "CAD"
+     }
+    ]
+   ],
+   "expected": [
+    {
+     "tenant": "707",
+     "id": "e72",
+     "ts": 25,
+     "amt": 33,
+     "cur": "EUR"
+    },
+    {
+     "tenant": "707",
+     "id": "tmp73",
+     "ts": 59,
+     "amt": 45,
+     "cur": "EUR"
+    },
+    {
+     "tenant": "404",
+     "id": "tmp73",
+     "ts": 74,
+     "amt": 38,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "404",
+     "id": "tmp73",
+     "ts": 75,
+     "amt": 80,
+     "cur": "CAD"
+    }
+   ]
+  },
+  {
+   "component": "exclude_5",
+   "args": [
+    [
+     {
+      "tenant": "606",
+      "id": "TST70",
+      "ts": 4,
+      "amt": 15,
+      "cur": "CAD"
+     },
+     {
+      "tenant": "404",
+      "id": "dbg68",
+      "ts": 5,
+      "amt": 36,
+      "cur": "GBP"
+     },
+     {
+      "tenant": "202",
+      "id": "tmp16",
+      "ts": 6,
+      "amt": 53,
+      "cur": "GBP"
+     },
+     {
+      "tenant": "404",
+      "id": "tst1",
+      "ts": 42,
+      "amt": 18,
+      "cur": "USD"
+     }
+    ]
+   ],
+   "expected": [
+    {
+     "tenant": "606",
+     "id": "TST70",
+     "ts": 4,
+     "amt": 15,
+     "cur": "CAD"
+    },
+    {
+     "tenant": "202",
+     "id": "tmp16",
+     "ts": 6,
+     "amt": 53,
+     "cur": "GBP"
+    },
+    {
+     "tenant": "404",
+     "id": "tst1",
+     "ts": 42,
+     "amt": 18,
+     "cur": "USD"
+    }
+   ]
+  },
+  {
+   "component": "aggregate",
+   "args": [
+    []
+   ],
+   "expected": {}
+  },
+  {
+   "component": "aggregate",
+   "args": [
+    []
+   ],
+   "expected": {}
+  },
+  {
+   "component": "format",
+   "args": [
+    {
+     "303": 42,
+     "404": 61,
+     "707": 34
+    }
+   ],
+   "expected": [
+    "404=61",
+    "303=42",
+    "707=34"
+   ]
+  },
+  {
+   "component": "format",
+   "args": [
+    {
+     "101": 226,
+     "303": 16,
+     "505": 44
+    }
+   ],
+   "expected": [
+    "101=226",
+    "505=44",
+    "303=16"
+   ]
+  }
+ ],
+ "integration": [
+  {
+   "inputs": {
+    "events_1": [
+     "57|19| dbg72|gbp|404",
+     "58|15| dbg72|gbp|505",
+     "7|3|dbg72|EUR| 505",
+     "57|73|dbg72|gbp| 404"
+    ],
+    "events_2": [
+     "41|61|CAD|606|e88",
+     "60|63|cad|606|r90",
+     "51|45| eur|404| dbg72",
+     "1|47|eur| 606|e88"
+    ]
+   },
+   "expected": [
+    "606=1"
+   ]
+  }
+ ]
+}

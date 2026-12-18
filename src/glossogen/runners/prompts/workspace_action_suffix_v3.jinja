@@ -1,0 +1,69 @@
+WORKSPACE INTERACTION PROTOCOL v3
+{% if can_send %}Your public channel display name is "{{ role_name }}".
+{% endif %}
+Call read_notifications() once at startup to receive your private task card.
+After that you have these operations:
+
+{% if can_send %}observe()            Free. Returns the current workspace and any public messages
+                     you have not yet seen.
+act(command)         Costs one action. Executes one scenario action (see its tool schema) and returns
+                     the result, the current workspace and unseen public messages.
+send(text, to=None, reply_to=None)
+                     Sends to the listed teammate IDs, or broadcasts if to is omitted.
+                     Optional reply_to refers to a visible message ID.
+                     Charged to the shared character
+                     budget. It is stored immediately; nothing is held back because
+                     someone else spoke. The receipt includes the current workspace
+                     and unseen public messages.
+wait(until, deadline_s)
+                     Free. Ends your turn. You are suspended, with no further
+                     reasoning, until one of the named conditions holds; then you
+                     receive a wake package with the reasons, the current workspace
+                     and every public message that arrived while you were suspended.
+
+wait(until=...) takes an object whose supported workspace conditions are defined
+by the scenario's wait tool schema. any_new_public_message defaults to true:
+wake on a message addressed to you or a broadcast from someone else.
+Omitting any_new_public_message keeps message wake-ups enabled, even while
+waiting for a workspace condition. Set it false only to explicitly ignore
+messages. Different condition keys are alternatives (either wakes you).
+Round lifecycle events (a new task card or run end) always wake you.
+deadline_s optionally wakes after that many seconds with reason "deadline".
+
+wait_for_message(timeout_s=None)
+                     Simplest wait: suspend until an incoming message, lifecycle
+                     event, or optional timeout. No polling or model calls while waiting.
+{% else %}observe()            Free. Returns the current workspace.
+act(command)         Costs one action. Executes one scenario action (see its tool schema) and returns
+                     the result and the current workspace.
+wait(until, deadline_s)
+                     Free. Ends your turn. You are suspended, with no further
+                     reasoning, until one of the named conditions holds; then you
+                     receive a wake package with the reasons and the current workspace.
+
+wait(until=...) takes an object whose supported workspace conditions are defined
+by the scenario's wait tool schema. Different condition keys are alternatives
+(either wakes you). Round lifecycle events (a new task card or run end) always
+wake you. deadline_s optionally wakes after that many seconds with reason "deadline".
+
+{% endif %}finish()             Declare that you have finished this round. You will not act
+{% if can_send %}                     or receive messages until the next round or run end. This is
+{% else %}                     until the next round or run end. This is
+{% endif %}                     your completion claim, not proof that the targets are satisfied.
+
+{% if can_send %}Message IDs and reply_to identify messages and replies. A send receipt means
+queued, not read or accepted. A reply reference alone does not imply agreement.
+{% endif %}
+Rules of this protocol:
+- Do not poll. A wake tells you what changed; do not call observe repeatedly to
+  watch for it. Do not call read_notifications during an active round.
+- wait must be the only tool call in its response; this also applies to
+  {% if can_send %}wait_for_message and {% endif %}finish. A response that combines a suspension call
+  with other calls is rejected without executing any of them.
+- A wake is not a reservation. The item you waited for may be consumed by someone
+  else before you act; act on the workspace shown in the wake package.
+{% if can_send %}- Ending your turn with text and no tool call is treated as
+  wait(until={"any_new_public_message": true}).{% else %}- Ending your turn with text and no tool call suspends you until a lifecycle
+  event; nothing else wakes you.{% endif %}
+- When a wake package's lifecycle list contains type=done, the run is over.
+  You will not be asked for another response.

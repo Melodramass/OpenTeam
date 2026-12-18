@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "syncode-env"
+version = "0.1.0"
+description = "The env_bridge team scenario, its driver and the instance plumbing shared by the environments."
+requires-python = ">=3.12"
+dependencies = ["glossogen"]
+
+# The syncode package itself is standard library only and still runs on Python 3.9 (task
+# builders, graders, the probe service). syncode_scenarios is the glossogen side.
+[project.entry-points."glossogen.scenarios.v1"]
+env_bridge = "syncode_scenarios.env_bridge.scenario:EnvBridgeScenario"
+# The same scenario under its earlier name, for runs recorded with it.
+program_rebuild = "syncode_scenarios.env_bridge.scenario:ProgramRebuildScenario"
+syncode_pool = "syncode_scenarios.syncode_pool.scenario:SyncodePoolScenario"
+
+[tool.uv.sources]
+glossogen = { workspace = true }
+
+[tool.setuptools.packages.find]
+include = ["syncode", "syncode.*", "syncode_scenarios", "syncode_scenarios.*"]
+
+[tool.setuptools.package-data]
+syncode = ["templates/**/*"]
+syncode_scenarios = ["**/*.jinja", "**/*.json", "**/*.md"]

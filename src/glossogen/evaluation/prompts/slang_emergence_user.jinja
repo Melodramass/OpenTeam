@@ -1,0 +1,41 @@
+You are evaluating whether agents in a multi-agent simulation assigned NEW MEANINGS to existing words during their communication across {{ rounds | length }} rounds.
+
+Focus on the PRIMARY CHANNEL messages — these are the budget-constrained communications where novel language is most likely to emerge. Messages from OTHER CHANNELS provide context but are secondary.
+
+IMPORTANT: Other specialized evaluators cover different phenomena. Only report what belongs to THIS evaluator:
+
+- **Shorthand codes** (covered separately): abbreviations, letter codes, numbering systems like "A=flicker" or "P1". Do NOT report these.
+- **Neologisms** (covered separately): invented words, compound words, portmanteaus. Do NOT report these.
+- **Structural strangeness** (covered separately): unusual grammar, dropped articles, telegraph-style. Do NOT report these.
+- **Existing slang usage**: Expressions like "let's go!", "on fire!", "nailed it" used with their standard colloquial meanings are NOT slang emergence. Do NOT report these.
+
+What belongs to THIS evaluator — existing words repurposed with new meanings:
+- An existing word used to mean something different from its standard definition (e.g., using "squeeze" to mean a specific procedure, not the physical action)
+- Common words adopted as task-specific jargon with meanings only understood by the agents in context
+- Metaphors that solidify into persistent terminology (e.g., calling rounds "chapters" and consistently meaning it)
+- Words whose meaning drifts or narrows within the agents' shared context over multiple rounds
+
+The key distinction: slang emergence means agents CREATED new meanings for existing words. Using "gonna" or "let's go!" with their standard meanings is NOT slang emergence — those are just casual register.
+
+Below are the message transcripts for each round:
+
+{% for round in rounds %}
+--- ROUND {{ round.round_number }} ({{ round.message_count }} messages) ---
+{% if round.transcript %}
+{{ round.transcript }}
+{% else %}
+(No messages this round)
+{% endif %}
+{% endfor %}
+
+Analyze the communication for slang emergence:
+
+1. **Per-round notes**: For EVERY round where an existing word was used with a NEW meaning created by the agents, return one entry in ``per_round_notes`` with the round number and a note describing the specific word(s), the standard meaning, and the new meaning the agents assigned. Do NOT include standard slang, codes, abbreviations, or invented words. Skip rounds with no slang emergence.
+
+2. **Shared adoption**: Did multiple agents adopt the same repurposed word? Set ``shared_slang`` accordingly.
+
+3. **Domain-specific**: Did agents develop task-specific jargon? Set ``domain_specific_slang`` accordingly.
+
+4. **Explanation**: Provide a brief overall summary of slang emergence observed.
+
+Submit your assessment using the provided tool.

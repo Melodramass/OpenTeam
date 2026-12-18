@@ -1,0 +1,231 @@
+{
+ "pandoc": {
+  "instance_id": "jgm__pandoc.5caad90",
+  "image": "programbench/jgm_1776_pandoc.5caad90:task_cleanroom_v6",
+  "task_layers": {
+   "18": "sha256:90edbf6efce9fcceeff1079f608397e263558a7b0d84e3b8543669c72ac446b3",
+   "19": "sha256:05b6f9a0e2b693071db0464ef0e10089414f92036e4eeebdf1cf4e365703c233"
+  },
+  "docs": {
+   "COPYING.md": "9d56cac92294e206af026a5502bee0fed77200b08b51ec28aa63c9efda4dcfdd",
+   "COPYRIGHT": "842e33ef01625e93f85bebb8bac83aa570186b7aa77a09971257cc29f8f60740",
+   "MANUAL.txt": "d3d11bbdb6290c05509cd04b2f6ffaff6c3cc5080cc0cf6b4dfeb395a21fb740",
+   "README.md": "7d9cd014efa0182680d0cd1edf10b0ec014f8fa980653dd6178ca5e6ab083291"
+  },
+  "reference": {
+   "kind": "release",
+   "url": "https://github.com/jgm/pandoc/releases/download/3.9.0.2/pandoc-3.9.0.2-linux-arm64.tar.gz",
+   "sha256": "b6d21e8f9c3b15744f5a7ab40248019157ed7793875dbe0383d4c82ff572b528",
+   "member": "pandoc-3.9.0.2/bin/pandoc",
+   "binary_sha256": "2f954d58869872a436a8759192791a5d3325b4a8d56b73ab57a187ac66505e4f"
+  }
+ },
+ "cppcheck": {
+  "instance_id": "danmar__cppcheck.0a5b103",
+  "image": "programbench/danmar_1776_cppcheck.0a5b103:task_cleanroom_v6",
+  "task_layers": {
+   "18": "sha256:4d8e904f00c1330b3413e2d47bbd0e3eed0c0b11dac1c187a5d34198be393547",
+   "19": "sha256:332a505684779fcb8349e6419dad66c4f104c0cd6ff36d9973dfac18b92ea7ef"
+  },
+  "docs": {
+   "COPYING": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+   "man/manual.md": "ae59bf02a14a7ddde133f65de95e3698ae80b482b9e47de72bfdb181f8f329fa",
+   "readme.md": "43bef26100a15754af2921ab05a94abfd6c5c65ea7c441fe2855d2c8fc4b34c3"
+  },
+  "reference": {
+   "kind": "source",
+   "url": "https://github.com/danmar/cppcheck/archive/0a5b103a7783be2691d162c8613cc4439db0685a.tar.gz",
+   "sha256": "125344960ebf28ea63295d773639e60560db2e876285ed25e9f50fc25b8285f0",
+   "file": "cppcheck-0a5b103.tar.gz"
+  }
+ },
+ "ctags": {
+  "instance_id": "universal-ctags__ctags.243595e",
+  "image": "programbench/universal-ctags_1776_ctags.243595e:task_cleanroom_v6",
+  "task_layers": {
+   "18": "sha256:21fae652e864b860e551f7aea6462e8ad26f16eb44b1440ea7d28f56ae823c79",
+   "19": "sha256:cb5c1f0a6aa55c22bd425cbc06deb4455a8b0978871a31c893e4d953b46c6eba"
+  },
+  "docs": {
+   "COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+   "README.md": "c9f38cd3c65b7c433b3e1577ba3f0c5b996e041e8d3d60c083af1ae21b03ca81"
+  },
+  "reference": {
+   "kind": "source",
+   "url": "https://github.com/universal-ctags/ctags/archive/243595eebc1178ac04695524ee5f8356cc28d480.tar.gz",
+   "sha256": "0aa73bc398671f31b9a7e2d112e37603668f1969315190e328edb23d6e750a44",
+   "file": "ctags-243595e.tar.gz"
+  }
+ },
+ "duckdb": {
+  "instance_id": "duckdb__duckdb.bdb65ec",
+  "image": "programbench/duckdb_1776_duckdb.bdb65ec:task_cleanroom_v6",
+  "task_layers": {
+   "18": "sha256:da475f034521a1ddd29ce8a6a6c6dce31e08b75af5c4772254279afb4395280c",
+   "19": "sha256:c2395b8399f5c8a18119f37ef533499088df911e368851340345d4e2a3dc11c4"
+  },
+  "docs": {
+   "LICENSE": "075c33400ffcb0c586dd106a029d3e733e9da3693f8fcb9cebfc651c8a2f14e3",
+   "README.md": "7f89766d05ac006b2338290c8e959cf42de9590e410ca6566ea035de9f0da511",
+   "logo/DuckDB.ico": "91d75b408fb12bfd48ad7af843b37aad3e462a748b8edfb048f5ff3077953d17",
+   "logo/DuckDB_Logo-horizontal-dark-mode.png": "023cb3b4110c3eefb6f294156a65af11e85056128c4543b94d2e1242fc938a41",
+   "logo/DuckDB_Logo-horizontal-dark-mode.svg": "eabf5da24d275b6a88fde8f602d7a71464353b8891efffad1cb949cf82448deb",
+   "logo/DuckDB_Logo-horizontal.png": "ce1861352d432380700ba2326940cdbeab380b23789f0b594fdb5af5086d3af2",
+   "logo/DuckDB_Logo-horizontal.svg": "62732653359a3d3aea65ee20e1651e6e5e29fa66675666362748a62a61df27db",
+   "logo/DuckDB_Logo-stacked-dark-mode.png": "4f97c3e6a72aa2455f1ff357785c207b8145d9d5bb75190d588bbda913705503",
+   "logo/DuckDB_Logo-stacked-dark-mode.svg": "0d43390336d9e8f35909e13d1e609dd09214a5c15d29ed2ef38fd35d558ffb5a",
+   "logo/DuckDB_Logo-stacked.png": "f4425a5688f8bd560e46899df61b5a072d965e810b372e3ea575e8181abbed7e",
+   "logo/DuckDB_Logo-stacked.svg": "cfaaac52b6ace0a9ba9c671419e09508f6eb838a2455c4a7191bafc06507a6cf",
+   "logo/logo-small.txt": "b41a0a05aba764d19e1ef53dd0d32bf04e6ecc2225ee1c285ae4c2534e8ed336",
+   "logo/logo.txt": "35bb94f70c5a31e83ea281cb42d84b01fa811354eaaac8bfba8149d325c38a61"
+  },
+  "reference": {
+   "kind": "source",
+   "url": "https://github.com/duckdb/duckdb/archive/bdb65ece8cb0d8686e78b019539652ecd626011a.tar.gz",
+   "sha256": "b00b9161cf488896c3be549db202ae50a46d1a14df3d901bdda3275cbc404717",
+   "file": "duckdb-bdb65ec.tar.gz"
+  }
+ },
+ "rumdl": {
+  "instance_id": "rvben__rumdl.2d75c4d",
+  "image": "programbench/rvben_1776_rumdl.2d75c4d:task_cleanroom_v6",
+  "task_layers": {
+   "18": "sha256:4850bb2e846313b638b0429f1ebe6c56af72e1b8016c5db7fe44f6f1d4043861",
+   "19": "sha256:9365ca6588707d785a7c8024558e7c258eb6e8bd2a9a939e501e520ab8d4163f"
+  },
+  "docs": {
+   "LICENSE": "531eee1345aea0b92d0b2cb7c3994b233dffe9d738ed1d2a6ae3cddf49b3d773",
+   "README.md": "766728b891fd479cb6edc7402408e2e5ac8f46b6df4c83dd88e76aaf6e462336",
+   "assets/benchmark.svg": "ce4e8b2ff298c99c5ab7c8add92593f203e408886f8cdf9717856d3d001b6bf2",
+   "assets/logo.png": "4b3613fddac7d287bd3d7e79004405c091fef35651e0b02d89e242404820ce28",
+   "docs/RULES.md": "81dc223c4b0ec2ca04a2a8680e45ae8ec5bea198c1e3a18f6b5bf7976ddaf756",
+   "docs/code-block-tools.md": "d9a291c922cc1f9411c86477a9e3495f4a62c8dc1e6ddd53ec2cf49b2c30df7b",
+   "docs/flavors.md": "38edf83f474aa0f67e744a4a9918956ca2371fdd503086284752db98bfd11bfa",
+   "docs/flavors/gfm.md": "7cd2354c06f35958590026138afac251ec11227e67e473add5131833399461fd",
+   "docs/flavors/mdx.md": "d705ae6e98dc5c3fee50682e91b36dde7140f413fb4822bc32ac64530d08cf9f",
+   "docs/flavors/mkdocs.md": "b6577ace0e3ef4650238bdfafd55f14019019a8ebae526afd7a3791043801d91",
+   "docs/flavors/obsidian.md": "161d4bbec045dabb2d1abae0d6c573d7b234d42713c922c3f63b0ebacd9d10c4",
+   "docs/flavors/quarto.md": "1ab6b7c20356dd742b848193df4916f563f8bfe734ac12fc947dbe58fbef1b71",
+   "docs/flavors/standard.md": "602ef40efde7548349bfd4ba2b350ede3042c6520b1adf87ec8a96a6b005f743",
+   "docs/getting-started/installation.md": "4c6b797bc81e97c9262f15e1ec54dcbc24e65173aaafe570bf9459bcecb185d9",
+   "docs/getting-started/quickstart.md": "46f844a08501424ce46ca976161c1904597d63abb9790d42a5837e88fdee90e7",
+   "docs/global-settings.md": "0b6cfa5e1ed1612dcef6e5d292677546edb43be4163bb66f6ed90bec5f3df922",
+   "docs/index.md": "e10f00f7535f8690d1fa9f1b18cf80ed9f16ef472ebf89c94b51f60f2539b77b",
+   "docs/inline-configuration.md": "3322a3a6b33b5f5b7defa0dd8f121f89a98fae443985696d5b6dce4159596119",
+   "docs/lsp.md": "a616bd2d228bd38a826ed673769e36ec05d724587ba3d5254cf9ec9d86a2a285",
+   "docs/markdownlint-comparison.md": "278be20e08423d4ebf97c8f8c14f995acbfdd2205899356e86e0cbe7d3f04097",
+   "docs/md001.md": "c79763a34a8dee655b93b5107181a4e1be434e4a7a3bf49dd54298ce5d3a291a",
+   "docs/md003.md": "71d319dbfa41f96358df880baa2fe24c6a7ee8e529248376c1ad14be32c42e2b",
+   "docs/md004.md": "e0ab9704e079f7e55c6baed4163557661fe5512a0094b3559ee5a43130a0b40d",
+   "docs/md005.md": "2b23d8125efe182725cd1f2320b530e253980ec4537cf8535d48dc67af6f755e",
+   "docs/md007.md": "28143595a09ff1f7232e5cda556bd0aa81a7402fb1497492dd27b53f783ac92e",
+   "docs/md009.md": "919a47636b81acf2f8656deb9e436af9781eb0e193551bd680d6608a2f087293",
+   "docs/md010.md": "c73b6bc09d33640781088d67386df7281fc8d4adfafe236fd989644b5497455b",
+   "docs/md011.md": "5ca60cd6944c5c21420097997bb678d17b3a21e350e8fa721b80bb29a2b81ca9",
+   "docs/md012.md": "52b79cbee34cb086420aacbfc5e9a403267b2c4fecd8d7e83968f1513116416d",
+   "docs/md013.md": "c59d2f7d072c228cbb81f90630ac98c059e7f99baccb85f62d924ddb918eaa54",
+   "docs/md014.md": "d85fdd7e332fc433c4c452b5e72ad26add149096b0bd5779ccadf6f735e3bff5",
+   "docs/md018.md": "eb00ed88792b711cc283f01e3a27a03a0c16f58352ace9832fde0802258ad3f8",
+   "docs/md019.md": "615bb1ef5dced3395461d0079bafe67322786cc804c2fb53272c86043c9547c4",
+   "docs/md020.md": "649aed544a4d74cf69167ff1eb3e715903204c071909ead31885ff6722722b56",
+   "docs/md021.md": "0fa5274b068309171b5950301099ba856efef711d184b6494e905e76256a1cbe",
+   "docs/md022.md": "2d06f8ea7089d65d181e229eaea58ae9dd6798efee7bacc5058e016a33d1ed3d",
+   "docs/md023.md": "d1d02794a5462c029b0c95329ebe663ecc8ba515075d66feadc035416335eff1",
+   "docs/md024.md": "49df3f2c700d01b6269c085dd00034f65a855d7979ed2fc137de6f896977a5b2",
+   "docs/md025.md": "b55467e5a1b33e07061355156652efb30cb302203668a75f0ce776635ac345d3",
+   "docs/md026.md": "b05a9e59141af66508913d7751cd1f1237bf0f70da9e8a02d81f1b3a6ca71e01",
+   "docs/md027.md": "e0c71ea4d28621f3e5f3f21ed7e213653e551b5b437b905c9f68179356c63e62",
+   "docs/md028.md": "07b8319a258fc8472b78e1b084776f85398faf60da10ce890ce412b9115d1d31",
+   "docs/md029.md": "aa2a7b5db851459bceece7b30af02f08cb981c60c5ca16291ab3d5ffa91f1230",
+   "docs/md030.md": "c33f1bc21933641954fd2c53596b45f51d4f0f5ad9fda147d143fe8c78dda421",
+   "docs/md031.md": "47672a72653b170c2b2a942983c000c94c19d59de09d506eca0fe107c9c78a7b",
+   "docs/md032.md": "cca57a8cf4dea30d9ffff2cb93ef6f7966978ab5d0e718d2e13666cc2bfa8713",
+   "docs/md033.md": "45139b40e3de7014de6f8ff955e11f1e2eb6336aaa21a5832a3c9893abcfe35d",
+   "docs/md034.md": "de86a23cb8e199e3d1b061a17e689da5982059e5e61ccc7ae88212d2d6f28322",
+   "docs/md035.md": "e998917bb6a02d9998333754fde2ffe77719e56c16c03f23463a2ded45c54774",
+   "docs/md036.md": "9f98b0db7abd742cdbaa6ec9e29d4d777a6154bb175aadd3971ad44453542a94",
+   "docs/md037.md": "eb4e0e5a809fec801d8aed13e694e331ce2d9cb4a5c53a5abceae23786ba9eb4",
+   "docs/md038.md": "f71d748ffeeb0e315f4a44b94da2b5110c54e94b7c2b3f16d6008fd339801c72",
+   "docs/md039.md": "7ea0580c0d99d5177f3e11cc3a8a13272277e92ab389e8be5b4a04114aae6c8c",
+   "docs/md040.md": "fd66eff6ce1730396a658afedc31d2516c878359732b2a03f323d5fcb1231923",
+   "docs/md041.md": "e0d7533bea5c1f5c9aa5ab118e41e20f8c2833d036c2f0da56352046d6365791",
+   "docs/md042.md": "6bc1345704c2ecce3a60818980c028086a00a3dbd64bc67572c77d209b5d01ed",
+   "docs/md043.md": "e2edec7502065155b3cb70dcf48821cff42173b887709731d09a1d8233c5f82f",
+   "docs/md044.md": "83559017c6dbe4471638133375cc179be13e5150acd0a7973ab413f5e4727a51",
+   "docs/md045.md": "03ca5c710daf2b282266ece4801a682266650cbf986b265c2896087e624566f6",
+   "docs/md046.md": "d07d73d54299cb49bb06062b3aa41e4fa899b948675549e0cd0a583026d1e439",
+   "docs/md047.md": "35054dde6880a77251cc80121422bfc003674746ba0fd50ad2b7eca8637ed5d3",
+   "docs/md048.md": "df9ee7c29b64c53d2106795e25b549a16f53179b8de6f5e2496b7c89b3905cae",
+   "docs/md049.md": "3ffc91134fcceca8993bc73d0c25f7c41d940bd0208d6d9a1f87d421b03fe3fb",
+   "docs/md050.md": "012313759a1e68b25bab317d44b745b7f271ebc5f83d01d637210149787e538b",
+   "docs/md051.md": "d4f21a4025eb85b998875228b0c7f74f42919774df63b6a501fedd632d9e6c70",
+   "docs/md052.md": "540b3b7b987b89359c65951f43c14ac1325187453dcc6c5879044f570e5d8c34",
+   "docs/md053.md": "7c55aea46f6db257ec768b9014049beb6b639765465929112c0180e169a57fd7",
+   "docs/md054.md": "5a261bc2fd40f01dee97ac947df94c0e38298b8726c181409e1cc642171a6ce2",
+   "docs/md055.md": "574a4c6bea6a7561e195899e5fc5104133a6e545639d43606086c7adfb09942b",
+   "docs/md056.md": "279817d40886040aa7c46a3199c28ded0c2483b9cc1450a4b3e25884f9c83595",
+   "docs/md057.md": "27617bd69c92d8490514c54edf86f5bfa626e56142fd896c642ecf67b9082e0f",
+   "docs/md058.md": "83e333fef952c36714329102806681aaa14d607b21cf5d6442674390d2f12283",
+   "docs/md059.md": "10100e40acc93f98d88e65dd33cac9612d8c9bb703062dbe9d90e3b53955ff07",
+   "docs/md060.md": "114df28d063f3ad28de02e2d2a1204d60618f33b11a61d76c274fb90bd813539",
+   "docs/md061.md": "d11709df52c7960e36d0be403eb8c79f2e002f4824d38e619fa62631b8910e27",
+   "docs/md062.md": "60706e766f614c97a39b5d6a34c5284946fed642ba45ce6595e03912bff6e907",
+   "docs/md063.md": "0f67956c91d08cfa0733bfa4683518dde165606a4e4c45818b3b467ce9d78658",
+   "docs/md064.md": "870e7ddc969589fba509cdfb108945d7f8433a3e9b38aab05f112d7823edb18c",
+   "docs/md065.md": "a5c5d9cc9d4ab3f6ff3ac390d4e56b0b02969904120591b053bc56b506b54dc4",
+   "docs/md066.md": "083ffe30c991908a8789c06e5f4b71c7de7dd23b1830c483396fb0a2ecd5ff37",
+   "docs/md067.md": "db79c32df424b667ea9afd2ec2ce6cc5d642aa9a811216e3ecd34f92c94fa227",
+   "docs/md068.md": "40b49b13c5156417502eb49b12e0b7f95bbeef4c596b380adb309f73b7380afa",
+   "docs/md069.md": "7225a5ef8f5079fb8724d45f562edfd78b514d23148f049a68cff2847b9ee221",
+   "docs/md070.md": "1062b0f92bffdb9ae056f610f8c94309297c17aaf3339bd2be97bd9db5259efd",
+   "docs/md071.md": "fe34b751fe06dc0ccc06c1c18ed3cb40c1bb9084721d93fcf97859389da750ad",
+   "docs/md072.md": "db502000f702b4fe2d71443a076bde74b73817886338ea0a2c06dc6374c81ffa",
+   "docs/md073.md": "b6006c7619d4ca6b4c85cceaa954b800359144f0e50284125f2a7192b826f86f",
+   "docs/mdformat-comparison.md": "afaee361001c4bfa8d305e73fc4e0dc8c7fe03064f97283eb01dfc41e818d50b",
+   "docs/usage/ci-cd.md": "3d08e0af8b037c274c2aea525ece06492df25a60d957618d53806a22449e213d",
+   "docs/usage/cli.md": "782f607fc0ed8a3fbc3f42e71658d95f97e667dbb97e4e6e7d39aa5f9491e435",
+   "docs/usage/editors.md": "43253522ef713540b50d42fb64abd8881dce340fc1d9c3a0114f5f34f85dda0b",
+   "docs/usage/pre-commit.md": "eb0302792693a30415ffe0a8500eacdc5b9346c26f5f72ff0843034484389a56",
+   "docs/vscode-extension.md": "1b3b0d3e4ddade05644ee91031915b0c2262d766ddf64b69cadc8feacfeb4f14",
+   "rumdl.toml.example": "5967d613e2b1e745ac1e86c89bf9134e253a195510e65ac451c4e1913d6d3d9c",
+   "rumdl/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "reference": {
+   "kind": "source",
+   "url": "https://github.com/rvben/rumdl/archive/2d75c4d3569bd4061e4621c25e527f106ba65905.tar.gz",
+   "sha256": "4eb64a57f3ef64e532a23bc25d50962c7166c3e0302b2074572213191f761c0b",
+   "file": "rumdl-2d75c4d.tar.gz",
+   "toolchain": {
+    "url": "https://static.rust-lang.org/dist/rust-1.91.0-aarch64-unknown-linux-gnu.tar.xz",
+    "sha256": "62b2b7aeba3a629783263742fc50e7a097349f8dd2d7cdf394ab2723a6b3c7ee",
+    "file": "rust-1.91.0-aarch64-unknown-linux-gnu.tar.xz"
+   },
+   "vendor": {
+    "file": "rumdl-2d75c4d-vendor.tar.gz",
+    "made_by": "cargo 1.91.0 vendor --locked --versioned-dirs vendor, in the extracted source; cargo build --locked --offline checks every crate against Cargo.lock"
+   }
+  }
+ },
+ "php": {
+  "instance_id": "php__php-src.c891263",
+  "image": "programbench/php_1776_php-src.c891263:task_cleanroom_v6",
+  "task_layers": {
+   "18": "sha256:420167ed42e55ebb747fe26e4d05ad00723aaee7ad5d7722a4972e585169da81",
+   "19": "sha256:e85b1c9c7915e33f7903977ec4f5f423aeb7ed0486cdb42ddb9cb2b50399239b"
+  },
+  "docs": {
+   "LICENSE": "6d3dcc677625c74ae412c4b97b36a17336a4cb73c9074fd3b8e54b30e3908f70",
+   "README.md": "a0958e9280e0836ec71ff88aa6806e8e54235f4402d98c1fd213691a4c8afdae"
+  },
+  "reference": {
+   "kind": "source",
+   "url": "https://github.com/php/php-src/archive/c8912639008a89a195a258fc8cb924b5763c6766.tar.gz",
+   "sha256": "fe054dfedd2aeb0d6e1c9b6997cecb6be31f08c56f277b47505900981ce49800",
+   "file": "php-src-c891263.tar.gz",
+   "debs": {
+    "file": "php-build-debs.tar",
+    "made_by": "resolve_debs: autoconf 2.71-2, bison 2:3.8.2+dfsg-1build1, re2c 3.0-1 and their dependencies missing from the base image, from https://ports.ubuntu.com/ubuntu-ports jammy (arm64), each checked against the index sha256"
+   }
+  }
+ }
+}

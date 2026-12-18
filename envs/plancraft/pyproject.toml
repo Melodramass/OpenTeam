@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plancraft-env"
+version = "0.1.0"
+description = "PlanCraft (Dagan et al. 2024) on OpenTeam: one Minecraft crafting task per episode, in one environment the whole team acts on."
+requires-python = ">=3.12"
+dependencies = ["glossogen"]
+
+# Instances of version plancraft_v1 (one PlanCraft example) run under the env_bridge scenario.
+[project.entry-points."syncode.instance_kinds"]
+plancraft_v1 = "plancraft_task.task"
+
+[tool.uv.sources]
+glossogen = { workspace = true }
+
+[tool.setuptools.packages.find]
+include = ["plancraft_task", "plancraft_task.*"]

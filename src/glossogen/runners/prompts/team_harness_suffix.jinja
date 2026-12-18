@@ -1,0 +1,27 @@
+TEAM PROTOCOL
+Call read_notifications() at startup to receive your task card. Call it again only while it reports
+pending_count > 0.
+After that, work with the tools described above. Each tool result also carries what changed
+since your previous call{% if can_send %}, including teammates' messages{% endif %}; there is nothing to poll.
+{% if can_send %}
+send(text, to=None, reply_to=None)
+                     Sends to the listed teammate IDs, or broadcasts if to is omitted.
+                     Optional reply_to refers to a visible message ID. A receipt means
+                     queued, not read or agreed.
+wait_for_message(timeout_s=None)
+                     Suspends you, with no model calls, until a teammate's message,
+                     a lifecycle event or the optional timeout.
+{% endif %}{% if can_finish %}
+finish()             Stop participating: you will not act{% if can_send %} or receive messages{% endif %} again
+                     in this run, so deliver your work first.
+{% endif %}
+Rules of this protocol:
+{% if can_send and can_finish %}- wait_for_message and finish must each be the only tool call in a response.
+{% elif can_send %}- wait_for_message must be the only tool call in a response.
+{% elif can_finish %}- finish must be the only tool call in a response.
+{% endif %}{% if can_send or can_finish %}  A response that combines such a call with others is rejected without executing any of them.
+{% endif %}{% if can_send %}- Ending your turn with text and no tool call is treated as wait_for_message().
+{% else %}- Ending your turn with text and no tool call suspends you until a lifecycle event;
+  nothing else wakes you.
+{% endif %}- When a lifecycle list contains type=done, the run is over. You will not be asked for
+  another response.

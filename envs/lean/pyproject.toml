@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lean-env"
+version = "0.1.0"
+description = "Lean project rebuild: prove every theorem of a Lean project again from its statements and blueprint, graded per theorem by the kernel."
+requires-python = ">=3.12"
+dependencies = ["syncode-env"]
+
+# Instances of version lean_project_v1 run under the env_bridge scenario.
+[project.entry-points."syncode.instance_kinds"]
+lean_project_v1 = "leanproj.task"
+
+[tool.uv.sources]
+syncode-env = { workspace = true }
+
+[tool.setuptools.packages.find]
+include = ["leanproj", "leanproj.*"]
